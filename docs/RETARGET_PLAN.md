@@ -1,6 +1,7 @@
 # Retargeting Plan: Denmark → Finland, Sweden, Norway, UK, US
 
 **Candidate domain:** anesthesiology physician; permanent department-chief (ylilääkäri / verksamhetschef / avdelingsoverlege / clinical director / department chair) and senior clinical-academic leadership roles (professor, docent-track, hospital management).
+**Secondary track (Track B):** adjacent industry roles where physician expertise applies — tech/health-tech (CMO, medical director, clinical AI), pharma/CRO medical affairs, and finance/insurance (medical officer, consulting, VC/PE advisory). See §7.
 **Status:** analysis & planning only — no code or skills changed yet. Awaiting go-ahead.
 
 **Verification note.** Every board, URL, and API claim below was checked against the live web during analysis (2026-07). However, this analysis environment's egress proxy blocked *direct* page fetches to most job-board hosts, so URL structures, APIs, and coverage were verified via search-index evidence, official docs, and public consumer code — while **robots.txt files and raw response bodies could not be fetched and are marked UNVERIFIED**. Before building any portal CLI, run a smoke test (list page + one detail + robots.txt) per source from a normal machine. Sandbox 403s (e.g. on AAMC, ASA, PracticeLink) may be proxy artifacts or real bot protection — distinguish them at build time.
@@ -122,7 +123,7 @@ Legend — **Access**: API = public JSON/REST; HTML = server-rendered scrape; RS
 | Skill | Action | Rationale |
 |---|---|---|
 | `jobindex-search`, `jobnet-search`, `jobbank-search`, `jobdanmark-search` | `enabled: false` in each SKILL.md frontmatter | Purpose-built toggle exists; **`/add-portal` copies its test helpers from `jobindex-search`** (`add-portal.md:69,90`) — deleting it breaks the generator this fork needs ~10 times; the four are also the only worked examples of the HTML-scrape contract variant. Cost: a recurring `skipped (disabled):` report line + their aggressive generic trigger phrases ("find me a job") remain — note both in fork README |
-| `freehire-search` | `enabled: false` | Explicitly tech-scoped faceting; near-zero anesthesiology-leadership yield. Keep as the REST-API reference implementation |
+| `freehire-search` | **Keep `enabled: true`** (revised for Track B) | Tech-scoped faceting means near-zero yield for clinical-leadership roles, and `site:freehire.me medical` returns zero indexed results — so nothing is *built* on it. But with the industry track in scope it costs nothing to keep it in the `/scrape` rotation with "medical director"/"chief medical officer" queries and `--region eu --remote remote`. Re-probe its corpus locally once (`search -q "medical director"`) — the sandbox proxy blocked that check |
 
 ### Reuse as-is (config only)
 
@@ -229,11 +230,11 @@ Effort scale: S < ½ day, M ≈ 1 day, L ≈ 2-3 days of focused Claude Code ses
 | Phase | Work | Effort | Depends on |
 |---|---|---|---|
 | **0. Un-brick the search space** | Invert relocation FAIL in `04-job-evaluation.md` + `/scrape` Rule 3 + `/rank` veto; add regulated-profession gate table; seniority-calibration rubric | S-M | — |
-| **1. LinkedIn across all five markets** | Create `markets.md` (5 entries, credential status, location strings, Finnish/Swedish/Norwegian/English title keywords); `/setup --section search` per-market loop; `/scrape` market loop + query budget + rotation; `enabled: false` on 4 Danish skills + freehire; regenerate `search-queries.md` | M | Phase 0 |
+| **1. LinkedIn across all five markets** | Create `markets.md` (5 entries + `Remote-EU` pseudo-market, credential status, location strings, Finnish/Swedish/Norwegian/English title keywords, **per-market track flags — Track A clinical, Track B industry, §7**); `/setup --section search` per-market loop; `/scrape` market loop + query budget + rotation (rotate tracks like markets); `enabled: false` on 4 Danish skills (freehire stays enabled per §3/§7); regenerate `search-queries.md` incl. Track B titles | M | Phase 0 |
 | **2. Language & template plumbing** | `apply.md` language detection; closings/salutations table in `06`; FI/SV/NO heading sets + babel guidance in `05`; per-language compile smoke tests; verification-checklist additions; long-form academic CV template via `/add-template` + template-conditional page rules; `market` field in `seen_jobs.json`; tracker `market` column migration | M-L | Phase 1 |
 | **3. Highest-value native board per market** | `/add-portal` builds, one per market: SE `platsbanken-search` (API, easiest — do first), NO `legejobber-search`, UK `jobsacuk-search` (RSS) **and** `healthjobsuk-search`, FI `kuntarekry-search`, US `aamc-search`. Each starts with the smoke test (list + detail + robots.txt) from a normal machine | L (≈½-1 day per portal) | Phase 1; Phase 2 for non-English handling |
-| **4. Second boards + watchlist skill** | `lakarkarriar-search`, `laakarilehti-search`, `jobbnorge-search`, `nhsjobs-search`, `wittkieffer-search`; the generic **watchlist skill** (Webcruiter trusts, Korn Ferry, university chairs pages, exec-search firms); `varbi-search` multi-tenant RSS | L | Phase 3 learnings (bot-protection reality) |
-| **5. Long tail & optional** | `nav-feed` consumer (new stateful pattern); Adzuna key; Duunitori/Valtiolle/Laura/HSJ/Scotland/HigherEdJobs/PracticeLink/ASA/JAMA per observed gaps; per-market salary datasets | as needed | Phase 4 |
+| **4. Second boards + watchlist skill** | `lakarkarriar-search`, `laakarilehti-search`, `jobbnorge-search`, `nhsjobs-search`, `wittkieffer-search`; **Track B: `pharmiweb-search`, `biospace-search`**; the generic **watchlist skill** (Webcruiter trusts, Korn Ferry, university chairs pages, exec-search firms, + Track B entries: Swiss Re/Munich Re, McKinsey APD with cycle dates, Rock Health/digital.health, AdvaMed); `varbi-search` multi-tenant RSS | L | Phase 3 learnings (bot-protection reality) |
+| **5. Long tail & optional** | `nav-feed` consumer (new stateful pattern); Adzuna key (serves both tracks); **Track B: Greenhouse/Lever company-watchlist CLI, pharma-recruiter registrations**; Duunitori/Valtiolle/Laura/HSJ/Scotland/HigherEdJobs/PracticeLink/ASA/JAMA per observed gaps; per-market salary datasets | as needed | Phase 4 |
 
 Rationale for the order: Phase 0 is a hard prerequisite (without it every result is vetoed); Phase 1 delivers a working five-market search in a day using zero new scrapers; Phase 3 deliberately starts with Sweden's open API (guaranteed win, calibrates the pattern) before the scrape-based builds whose bot-protection risk is unverified.
 
@@ -251,6 +252,48 @@ Rationale for the order: Phase 0 is a hard prerequisite (without it every result
 8. **Kuntarekry/LAURA API stability.** The portal API is verified only from public consumer code, is not officially documented for third parties, and the client-id must be harvested from the frontend. Fallback: the WP `json-jobs` endpoint or HTML scrape.
 9. **Norway feed-pattern cost.** The NAV stilling-feed's stateful consumer is the priciest single build; Legejobber + Jobbnorge may cover the need. Decision deferred to Phase 5 on observed gap evidence.
 10. **Rotation vs freshness.** Market rotation cuts per-run volume but can delay seeing a posting by a few days; chief-level postings typically run 3-6-week application windows, so the trade-off is acceptable — worth stating in `markets.md` so expectations are set.
+
+---
+
+## 7. Track B: adjacent-industry roles (tech, pharma/CRO, finance)
+
+Added at the candidate's request: openness to fields outside clinical practice where physician expertise applies. Verified 2026-07 (same sandbox caveat as above: several hosts unfetchable directly; verification via search-index evidence and official API docs, method noted per claim in the underlying research).
+
+### 7.1 Role taxonomy
+
+| Category | Roles | Local medical license? | Remote-friendliness | Comp culture |
+|---|---|---|---|---|
+| Health-tech / tech | CMO, VP/Director Medical Affairs, Medical Director (digital health, telemedicine, devices, clinical AI), clinical informatics leadership | **Yes** if the company delivers care (e.g. a Swedish telehealth CMO ad implies läkarlegitimation); **no** for pure software/device/AI advisory | Hybrid-local for care delivery; high for advisory | Startup: below-market cash + **equity** — surface equity share in fit eval |
+| AI-lab medical roles | Health AI researcher, clinical model evaluation/safety (OpenAI live "Researcher, Health AI" $310–460k; Anthropic careers active) | No license requirement observed — MD + clinical judgment is the asset | Mixed; US-centric, some remote | Very high cash |
+| Pharma / CRO | Medical Director, medical monitor, pharmacovigilance/drug-safety physician, medical affairs (perioperative/critical-care relevant) | **Usually not local/active** — typical bar is MD + evidence of past licensed practice | High — "Remote, Europe" Medical Director ads verified on PharmiWeb | Base + bonus + LTI |
+| Insurance / reinsurance | Medical officer, medical underwriting director (Swiss Re, Munich Re, national insurers) | **Effectively yes** — good standing + current license required for AAIM certification track | Hybrid | Corporate base + bonus (US example $91–201k) |
+| Consulting | McKinsey APD track (explicit MD pipeline, ~$262k yr 1); BCG/Bain analogues (UNVERIFIED individually) | No — the MD credential, not a license | Travel-heavy | High cash + bonus; **deadline-driven intake cycles** — watchlist must track dates |
+| Finance | VC/PE healthcare due diligence, MD-preferred equity research | No | Office-anchored (London/NYC/Stockholm) | Carry/bonus-heavy; **no job board — network + LinkedIn only** |
+
+### 7.2 Track B source table
+
+| Source | Scope | Access | Auth | Effort | Priority |
+|---|---|---|---|---|---|
+| LinkedIn (existing skill) | All 5 markets — the only source live-verified everywhere (96 CMO jobs Sweden, 9,000+ US; CMO ads seen in FI) | LI | None | Zero | **P1** |
+| PharmiWeb.Jobs | "Europe's largest pharma job board"; Medical Affairs + Director facets; remote-EU Medical Director ads verified | HTML scrape or free-account email alerts | None to browse | L-M | **P1** |
+| BioSpace (jobs.biospace.com) | US pharma/biotech; live Senior/Executive Medical Director ads (BioMarin, Regeneron, Amgen); clean faceted URLs | HTML | None | L-M | **P1** |
+| Greenhouse/Lever job-board APIs | One generic CLI + company watchlist config covers AI labs, digital-health startups, CROs (`boards-api.greenhouse.io/v1/boards/{token}/jobs`, `api.lever.co/v0/postings/{company}`) — public JSON, no auth | API | None | M | P2 |
+| Adzuna API | Keyword sweep UK/US/SE (no FI/NO endpoints) — serves both tracks | API | Free key | L | P2 |
+| JobTech (SE) / NAV feed (NO) | Industry medical-director postings flow through the same national APIs already planned in §2 — add Track B keywords, no new skill | API | (as §2) | Zero extra | P1 (rides Track A) |
+| EPM Scientific, Only Medics (+ TriNet Pharma, Barrington James, Planet Pharma) | Specialist pharma-physician recruiters own the senior PV/medical-affairs market ("DHI" could not be verified — dropped) | Watchlist + registration | Account | — | P2 (manual) |
+| Nature Careers | Industry Medical Director roles (Biogen etc.), faceted URLs | HTML | None | L | P3 |
+| Swiss Re / Munich Re careers, McKinsey APD/Insight, Rock Health portfolio board, digital.health, AdvaMed, BMJ Careers industry section | Corporate/portfolio pages | Watchlist (fits the §3 watchlist skill) | None | — | P2 (watchlist entries) |
+| Wellfound, The Hub (thehub.io) | Startup boards — platforms verified, **physician-role density UNVERIFIED** | JS-heavy | Account helpful | — | P3 (check before investing) |
+| MedTech Europe | **Not a job board** (association's own vacancies only) — verified negative | — | — | — | Drop |
+
+### 7.3 Framework implications
+
+- **markets.md gains a track dimension.** Each market entry lists which tracks are active there; Track B adds a pseudo-market entry `Remote-EU` (pharma/CRO and advisory roles are advertised EU-remote, outside any commute geography). The §4.3 location logic gains one more tier: "remote-EU/global remote = PASS for Track B roles".
+- **Eligibility gate becomes per-track.** The §4.3 credential table applies fully to Track A; Track B roles are tagged by license requirement per the §7.1 taxonomy — a market where the clinical license is *in progress* can still be fully open for its pharma/consulting/AI roles. This materially widens the searchable space during any credential-recognition waiting period.
+- **Fit evaluation additions:** equity vs cash split for startups, bonus/carry culture for finance, travel load for consulting; `/rank` should tag results with track and license-requirement so Track B roles aren't penalized by clinical-scope scoring dimensions (score them against the §7.1 taxonomy instead of the chief-role rubric).
+- **Query expansion** (added to `search-queries.md` / LinkedIn queries): EN — Chief Medical Officer, VP Medical Affairs, Medical Director, Medical Monitor, Pharmacovigilance/Drug Safety Physician, Clinical Development Physician, Medical Advisor, Clinical Informatics Director, Physician Executive, Medical Underwriting Director, Health AI Researcher. FI — lääketieteellinen johtaja, asiantuntijalääkäri, vakuutuslääkäri. SV — medicinsk chef/direktör/rådgivare, försäkringsläkare, bolagsläkare. NO — medisinsk direktør/sjef/rådgiver, forsikringslege. Anesthesia-relevant AND-terms for device/monitoring companies: perioperative, critical care, patient monitoring, anesthesia devices, sedation, pain management, airway.
+- **Roadmap placement:** Track B's P1 slice (LinkedIn queries + JobTech/NAV keywords + markets.md track flags) rides Phases 1–2 at near-zero extra cost; PharmiWeb + BioSpace CLIs join Phase 4; Greenhouse/Lever watchlist CLI and recruiter registrations join Phase 5. Query-budget note: Track B adds ~4-6 LinkedIn queries per run — keep the global cap by rotating tracks the same way markets rotate.
+- **New risk items:** Wellfound/The Hub physician-density unverified (check before building); consulting intake deadlines are calendar-driven (a watchlist that only diffs postings will miss them — add cycle dates to the watchlist YAML); VC/PE roles have no board at all (set expectations: networking channel, tracker models it as a channel like "search firm contact").
 
 ---
 
