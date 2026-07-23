@@ -1,5 +1,5 @@
 ---
-framework_version: 1.1.0
+framework_version: 1.2.0
 ---
 
 # Job Evaluation Framework
@@ -30,9 +30,40 @@ If the candidate's permit also constrains *hours* or *start date* (a student vis
 
 A role that fails this gate is not scored and not drafted. Everything below applies only to roles that pass it.
 
+### Regulated-profession gate (physician roles)
+
+Medicine is a regulated profession: holding the job at all depends on national licensing and specialist recognition, separately from citizenship/work-rights above. Run this sub-gate for every clinical role. The candidate's per-market credential status lives in each market's entry in `.claude/skills/job-scraper/markets.md` (`Credential status:` / `Language credential:` lines) — read it before classifying.
+
+| Market | Credential gate | Language gate (public healthcare) |
+|---|---|---|
+| FI | Valvira/LVV licence + specialist registration (EU/EEA near-automatic; JulkiTerhikki public register) | Finnish for public chief posts; Swedish sufficient in bilingual counties; licensing floor YKI 3/B1, practice B2+ |
+| SE | Socialstyrelsen legitimation + specialistbevis (EU auto-recognition; anesthesiology is a listed specialty) | Swedish C1 / SVA3 for foreign-trained; verksamhetschef has **no statutory** physician requirement — "läkare krävs" is ad-specific |
+| NO | Helsedirektoratet autorisasjon + spesialistgodkjenning (EU/EEA conversion ~3 months, via Altinn) | Norwegian B2/C1 typical; effectively native for leadership (employer policy, not statute) |
+| UK | GMC full registration + **Specialist Register** entry (Portfolio Pathway, ex-CESR, for non-UK CCT); post-Brexit EEA recognition no longer automatic; Health & Care Worker visa | English (GMC: IELTS 7.5 / OET B typical) |
+| US | ECFMG certification + USMLE, state licence, **ABA board certification** — the true hard stop: nearly all chair posts require it; the ABA Alternate Entry Path requires an *existing* US academic appointment with chair sponsorship | English |
+
+Verdicts, per posting:
+
+- Licence/registration **granted** in that market: PASS
+- Recognition **in progress**: PROCEED, flagged with the expected date — do not silently drop; application timelines for senior posts (3-6 week windows plus long committee processes) often absorb the wait
+- **Statutory retraining or an unmet hard prerequisite** required (e.g. ABA certification for a US chair post): FAIL, quoting the posting's or regulator's wording as the basis
+
+**Per-track applicability.** This gate applies fully to Track A (clinical) roles. Track B (industry) roles are gated by their own license requirement per the Track B taxonomy in `docs/RETARGET_PLAN.md` §7.1 — pharma/CRO, consulting, and AI-lab roles typically need an MD plus past licensed practice, not a *current local* licence, so a market whose clinical licence is still in progress can be fully open for its Track B roles. Tag each role with its track and license requirement rather than applying the clinical table blindly.
+
+**US posture (professor-first).** In scoring, downgrade US "chair, ABA board certification required" postings and upgrade US professor/faculty postings with Alternate-Entry-Path sponsorship potential — a US chair is typically a *second* step after a US academic appointment, not an entry point.
+
 ## Scoring Dimensions
 
 Evaluate each job posting against these five dimensions:
+
+### Seniority calibration — read before scoring chief/professor/director postings
+
+Chief-physician, professor, and director postings state **responsibilities and scope, not keyword lists**. Derive the requirements from the responsibilities paragraph; **never score low merely because no keyword list exists** — without this rule the most senior postings systematically underscore. Concretely:
+
+- **Technical Skills** (dimension 1) is read as *clinical + governance scope match*: subspecialty coverage, patient-safety/quality systems, education and training mandate.
+- **Experience Match** (dimension 2) is read as *leadership-scope match*: budget responsibility, FTE count, number of units, line-management level.
+- Add **academic-output signals** where the posting is academic or combined clinical-academic: docentur/professor qualification, publications, grants, doctoral supervision.
+- **Locum/agency ads** (heavy on LinkedIn UK) are down-weighted — they are not career postings at this seniority.
 
 ### 1. Technical Skills Match (0-100)
 How well do the required/preferred skills align with the candidate's capabilities?
@@ -75,10 +106,14 @@ Does the role and company culture match the behavioral profile?
 **Red flags to research:** Department disorganization, work dominated by maintenance over development, poor chemistry with leadership, culture mismatches. Check reviews, media coverage, LinkedIn connections, and network contacts for insider perspective.
 
 ### 4. Location & Logistics (Pass/Fail + Notes)
-- Within commute range: PASS
-- Remote with occasional office: PASS
-- Requires relocation: FAIL (deal-breaker)
-- Frequent international travel: FLAG (discuss with user)
+
+This is a **multi-market search**: relocation within an active market is expected, not a deal-breaker. Active markets and their target regions are defined in `.claude/skills/job-scraper/markets.md` (written by `/setup --section search`). If that file does not exist, fall back to the single-location constraints in the candidate profile.
+
+- In an active market's **target region**: PASS
+- In a **secondary region** of an active market: PASS, with a note naming the region so the user sees it
+- **Remote-EU / global-remote** posting and the role is a Track B (industry) role: PASS
+- **Outside all active markets**: FAIL
+- Genuine logistics friction — split-site working, on-call radius/residency requirements, frequent international travel: FLAG (discuss with user; does not exclude by itself)
 
 ### 5. Career Alignment & Motivation (0-100)
 Does this role advance career goals and contain tasks that energize?
