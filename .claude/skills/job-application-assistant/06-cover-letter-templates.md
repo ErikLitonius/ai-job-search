@@ -1,5 +1,5 @@
 ---
-framework_version: 1.0.1
+framework_version: 1.1.0
 ---
 
 # Cover Letter Templates and Tailoring Guide
@@ -154,7 +154,17 @@ The font wrapper is mandatory — if you just move `\begin{itemize}` outside `\l
 ### Non-English Cover Letters
 - Same template structure, just write content in the posting's language
 - Adjust date format to local convention
-- Adjust closing to local convention (e.g. "Med venlig hilsen," for Danish)
+- Use the market's closing and salutation conventions:
+
+| Market / language | Closing | "Dear Hiring Manager" equivalent |
+|---|---|---|
+| Finland (Finnish) | `Ystävällisin terveisin,` | `Hyvä rekrytoija,` (or the named person: `Hyvä [Etunimi Sukunimi],`) |
+| Sweden (Swedish) | `Med vänliga hälsningar,` | `Hej,` / `Till rekryterande chef,` (Swedish convention is informal; a bare `Hej [Förnamn],` is normal) |
+| Norway (Norwegian) | `Med vennlig hilsen,` | `Til ansettelseskomiteen,` / `Hei,` |
+| UK (English) | `Yours sincerely,` (named addressee) / `Kind regards,` | `Dear Hiring Manager,` |
+| US (English) | `Sincerely,` | `Dear Hiring Manager,` / `Dear Search Committee,` (US academic chair/faculty applications address the search committee, often c/o a named search consultant) |
+
+The per-market choice is recorded in each market's `Cover-letter closing:` line in `.claude/skills/job-scraper/markets.md` — prefer that line when it differs from this table. Nordic letters written by an LLM in FI/SV/NO should get a native-speaker read before submission (see the verification checklist).
 
 ## Checklist Before Finalizing
 - [ ] No em-dashes (use commas or periods instead)

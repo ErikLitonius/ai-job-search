@@ -17,7 +17,8 @@ Create `reports/` if it does not exist.
 Read in parallel:
 
 1. **`job_search_tracker.csv`** — the primary source. Parse every row into a record with fields:
-   `date`, `company`, `sector`, `role`, `role_type`, `channel`, `status`, `contact_person`, `fit_rating`, `notes`, `cv_file`, `cover_letter_file`, `source`
+   `date`, `company`, `sector`, `role`, `role_type`, `channel`, `status`, `contact_person`, `fit_rating`, `notes`, `cv_file`, `cover_letter_file`, `source`, `market`
+   (Trackers created before the multi-market migration lack the trailing `market` column - treat it as empty and render those rows as market "—".)
 
 2. **`documents/applications/*/outcome.md`** — for each resolved application, read the outcome file to get the exact interview stages reached (the checkboxes) and any notes. Merge this into the matching tracker row by company+role fuzzy match (lowercase, ignore punctuation). If an archive exists for a row but there is no match, attach it as extra context anyway.
 
@@ -37,6 +38,7 @@ From the normalised data compute:
 - **Total applications**
 - **By status bucket:** count per bucket
 - **By sector:** count per unique sector value
+- **By market:** count per `market` value (FI/SE/NO/UK/US/Remote-EU; "—" for pre-migration rows) - skip this breakdown entirely when every row's market is empty
 - **By channel:** online vs referral vs other
 - **By year/season:** group by the `date` field (which may be a year like `2025` or a full date)
 - **Funnel rates:** what % progressed past resume screen (reached Interview or beyond)

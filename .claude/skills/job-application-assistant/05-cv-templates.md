@@ -1,5 +1,5 @@
 ---
-framework_version: 1.2.1
+framework_version: 1.3.0
 ---
 
 # CV Templates and Tailoring Guide
@@ -102,7 +102,32 @@ Two related patterns are fine and should be kept:
 
 ### Section headings must match the CV's language (important)
 
-Section headings such as `\section{Core Competencies}`, `Professional Experience`, `Education`, `Languages`, `Publications`, `Honors and Awards`, `References` (and any others your template defines), plus the `Available upon request.` line under References, are all **literal English text baked into the template** - they do not translate themselves. Whenever the CV language (see `CV language` in the candidate profile) is not English, translate every one of these too, whatever they are, not just the body prose - a CV with a fully localized profile statement and bullets sitting under untouched English section headers reads as sloppy and inconsistent, and it's an easy thing to forget precisely because the prose translation is the obvious, visible part of the job. Worked example for Spanish: `Competencias Clave`, `Experiencia Profesional`, `Educaci\'on`, `Idiomas`, `Publicaciones`, `Distinciones y Premios`, `Referencias`, `Disponibles a solicitud.` The same rule applies for any other target language - check this explicitly during the verification pass.
+Section headings such as `\section{Core Competencies}`, `Professional Experience`, `Education`, `Languages`, `Publications`, `Honors and Awards`, `References` (and any others your template defines), plus the `Available upon request.` line under References, are all **literal English text baked into the template** - they do not translate themselves. The CV language is **per market**: look it up in the posting market's `Application/CV language:` line in `.claude/skills/job-scraper/markets.md` (falling back to the `CV language` line in the candidate profile). Whenever it is not English, translate every one of these too, whatever they are, not just the body prose - a CV with a fully localized profile statement and bullets sitting under untouched English section headers reads as sloppy and inconsistent, and it's an easy thing to forget precisely because the prose translation is the obvious, visible part of the job. Standard heading sets for the active markets:
+
+| English | Finnish | Swedish | Norwegian |
+|---|---|---|---|
+| Core Competencies | Ydinosaaminen | Kärnkompetenser | Kjernekompetanse |
+| Professional Experience | Työkokemus | Arbetslivserfarenhet | Arbeidserfaring |
+| Education | Koulutus | Utbildning | Utdanning |
+| Languages | Kielitaito | Språk | Språk |
+| Publications | Julkaisut | Publikationer | Publikasjoner |
+| Honors and Awards | Tunnustukset ja palkinnot | Utmärkelser | Utmerkelser |
+| References | Suosittelijat | Referenser | Referanser |
+| Available upon request. | Saatavilla pyynnöstä. | Lämnas på begäran. | Oppgis på forespørsel. |
+
+The same rule applies for any other target language (worked example for Spanish: `Competencias Clave`, `Experiencia Profesional`, `Educaci\'on`, `Idiomas`, `Publicaciones`, `Distinciones y Premios`, `Referencias`, `Disponibles a solicitud.`) - check this explicitly during the verification pass.
+
+### Non-English CVs: babel and diacritics
+
+lualatex is natively UTF-8 and Latin Modern covers å ä ö æ ø, so **no font change is needed** for FI/SV/NO CVs. What the stock preamble lacks is hyphenation: no babel/polyglossia is loaded, so long compounds break badly - Finnish especially (`osastonylilääkäri`, `anestesiologia`). For a non-English CV add the matching babel line to the preamble:
+
+```latex
+\usepackage[finnish]{babel}   % Finnish CV
+\usepackage[swedish]{babel}   % Swedish CV
+\usepackage[norsk]{babel}     % Norwegian CV
+```
+
+(Drop the `[utf8]{inputenc}` line under lualatex if it conflicts - lualatex ignores it at best.) Smoke-test each language variant once by compiling with a line of test diacritics (`å ä ö æ ø é`) and confirming the ATS extraction (`pdftotext`) reproduces them without `�` replacement characters - missing OTF glyphs fail silently in the rendered PDF's text layer. The cover letter's Lato/Raleway fonts cover Latin Extended-A, but run the same one-time smoke test per language there too.
 
 ## Section-by-Section Tailoring
 

@@ -145,13 +145,16 @@ For each new job, do a rapid fit check (NOT the full evaluation from `04-job-eva
       "first_seen": "YYYY-MM-DD",
       "fit": "high/medium/low",
       "status": "new/skipped/evaluated/ranked/expired",
-      "portal": "<source portal skill, e.g. jobindex-search>"
+      "portal": "<source portal skill, e.g. platsbanken-search>",
+      "market": "FI|SE|NO|UK|US|Remote-EU"
     }
   }
 }
 ```
 
 The `portal` field records which CLI skill produced the job (results are already tagged per portal in Step 1b - persist that tag here). Entries written before this field existed lack it; the health check (Step 4.75) attributes those by matching the URL's domain against each portal's base URL, so do not backfill.
+
+The `market` field records which `markets.md` market the job belongs to (the market whose portal or location strings produced it in Step 1 - the portal alone no longer implies the market once `linkedin-search` serves several countries). Additive, same no-backfill rule as `portal`: entries written before this field existed lack it.
 
 `/rank` extends this schema additively: ranked entries also carry `rank_score` (0–100 overall score), `rank_verdict` (fit band, e.g. "strong fit"), and `rank_date` (ISO date of ranking). The `status` field is set to `"ranked"`. Do not drop any of these fields when re-writing entries.
 
@@ -246,7 +249,7 @@ If the run found many new jobs (roughly 8+), also suggest `/rank` - it batch-sco
 
 ### Step 6: Update Tracker (Optional)
 
-If the user decides to apply to any job, add a row to `job_search_tracker.csv`.
+If the user decides to apply to any job, add a row to `job_search_tracker.csv` (fill the `market` column from the job's `market` field; see `/outcome` for the header and its one-time `market`-column migration).
 
 ---
 
