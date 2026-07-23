@@ -1,0 +1,259 @@
+# Retargeting Plan: Denmark → Finland, Sweden, Norway, UK, US
+
+**Candidate domain:** anesthesiology physician; permanent department-chief (ylilääkäri / verksamhetschef / avdelingsoverlege / clinical director / department chair) and senior clinical-academic leadership roles (professor, docent-track, hospital management).
+**Status:** analysis & planning only — no code or skills changed yet. Awaiting go-ahead.
+
+**Verification note.** Every board, URL, and API claim below was checked against the live web during analysis (2026-07). However, this analysis environment's egress proxy blocked *direct* page fetches to most job-board hosts, so URL structures, APIs, and coverage were verified via search-index evidence, official docs, and public consumer code — while **robots.txt files and raw response bodies could not be fetched and are marked UNVERIFIED**. Before building any portal CLI, run a smoke test (list page + one detail + robots.txt) per source from a normal machine. Sandbox 403s (e.g. on AAMC, ASA, PracticeLink) may be proxy artifacts or real bot protection — distinguish them at build time.
+
+---
+
+## 1. Current architecture and what stays untouched
+
+### Architecture
+
+- **Portal skills** live in `.agents/skills/<name>/` as zero-dependency bun CLIs honoring one contract: commands `search` and `detail <id|url>`; flags `--query`, `--jobage <days>`, `--page`, `--limit`, `--format json|table|plain`; output `{meta:{count,page}, results:[{id,title,company,location,date,url}]}`; errors to stderr as JSON; `enabled:` toggle in SKILL.md frontmatter.
+- **`/scrape`** auto-discovers every `.agents/skills/*/SKILL.md`, runs each enabled portal's CLI using queries from `.claude/skills/job-scraper/search-queries.md`, dedupes against `job_scraper/seen_jobs.json` + `job_search_tracker.csv`, and falls back to WebSearch `site:` queries for portals without a CLI. **New portals require zero orchestrator changes.**
+- **`/rank`** batch-scores scraped jobs against `04-job-evaluation.md`; **`/apply`** runs the drafter-reviewer pipeline with mandatory PDF compile + ATS text-layer verification; **`/setup`** populates the profile and search config; **`/add-portal`** scaffolds new portal skills from the canonical pattern.
+
+### Stays untouched (country-agnostic core)
+
+| Component | Why it survives |
+|---|---|
+| `/setup` onboarding paths A/B/C | Profile ingestion is market-neutral; only Section 9 (search config) gains a per-market loop |
+| `/apply` drafter-reviewer pipeline, PDF compile/inspect loop, ATS text-layer check | Mechanism is language-neutral; only language *selection* logic changes |
+| `/rank`, `/outcome`, `/interview`, `/expand`, `/upskill`, `/gmail-sync`, `/html-report`, `/notion-sync` | Consume the shared schemas, which extend additively |
+| Portal auto-discovery + `enabled:` toggle in `/scrape` | The exact mechanism the retarget rides on |
+| `/add-portal` generator | The tool that builds the five markets' new skills |
+| `linkedin-search` CLI | Already multi-market via required free-text `--location`; **no code change** — parameterization is pure config |
+| Dedup state (`seen_jobs.json`), tracker CSV, LaTeX toolchain, verification checklists | Additive field/rule changes only (§4) |
+| Eligibility gate *mechanism* in `04-job-evaluation.md` (hard filter before scoring, verbatim-quote reporting) | Right mechanism; gains regulated-profession content (§4.3) |
+
+### Danish-specific components (the retarget surface)
+
+- Four Danish portal skills: `jobindex-search`, `jobnet-search`, `jobbank-search`, `jobdanmark-search`.
+- `freehire-search` (tech-only faceting — near-zero yield for medicine).
+- `apply.md` Step 0 language enumeration "(Danish or English)"; `06-cover-letter-templates.md` Danish closing example; `05-cv-templates.md` single CV-language pointer; `salary_lookup.py` Danish company-suffix stripping; `setup.md`/`README.md` naming Danish demos.
+- Single-home-location assumptions: `CLAUDE.md` Identity block, `search-queries.md` location tiers, `04-job-evaluation.md` "Requires relocation: FAIL", `/scrape` Rule 3, `/rank` location veto.
+
+---
+
+## 2. Per-market source table
+
+Legend — **Access**: API = public JSON/REST; HTML = server-rendered scrape; RSS = feed; LI = covered by existing `linkedin-search`; WL = manual watchlist / WebSearch `site:` fallback. **Effort**: L/M/H to bring to the portal-CLI contract. **Priority**: P1 = build first, P2 = second wave, P3 = fallback-only/skip.
+
+### Finland
+
+| Source | URL | Access | Auth | ToS / rate-limit risk | Effort | Priority |
+|---|---|---|---|---|---|---|
+| Kuntarekry (municipal + hyvinvointialueet; carries live ylilääkäri/osastonylilääkäri ads) | kuntarekry.fi — LAURA portal API `/portal-api/recruitment/open-jobs?client=<id>` → `{jobAdvertisements:[]}` (verified from public consumer code) | API | Client-id param harvested from site JS (no login) | robots/ToS UNVERIFIED; low volume fine | M | **P1** |
+| Lääkärilehti työpaikat (Finnish Medical Assoc. journal board; where senior physician ads concentrate) | laakarilehti.fi/tyopaikat + tyopaikat.laakarilehti.fi (note: "laakarintyopaikat.fi" does **not** exist) | HTML | None | Structure UNVERIFIED (403 in sandbox); Finnish-only UI | M | **P1** |
+| LinkedIn Finland | `-l "Finland"` / `"Helsinki, Uusimaa, Finland"` — 12 live ylilääkäri jobs verified on LinkedIn's own SEO pages | LI | None | Existing personal-use caveat | Zero | **P1** |
+| Laura.fi per-employer boards (HUS — largest physician employer; Tampere Uni) | laura.fi/avoimet-tyopaikat/hus-…/ (live HUS ylilääkäri ad verified) | HTML | None | Per-employer pages = tight, low-volume scrape | L-M | P2 |
+| Duunitori (largest aggregator; has anestesia-ja-tehohoito and osastonylilääkäri categories) | duunitori.fi/tyopaikat/ammatti/… `?haku=&alue=` | HTML | None | robots UNVERIFIED | L | P2 |
+| Valtiolle.fi (state: THL, STM, Valvira ylilääkäri posts) | valtiolle.fi — RSS advertised in official brochure, feed URL to confirm | RSS | None | Low volume | L | P2 |
+| Varbi tenants (Oulu, UEF med faculties) | oulunyliopisto.varbi.com, UEF via Varbi | HTML/RSS (shared with SE Varbi skill) | None | Professorships are rare; shared-ATS pattern | M | P2 |
+| Helsinki/Turku/Tampere university career pages | jobs.helsinki.fi, utu.fi, tuni.fi | WL | None | Rare high-stakes posts → watchlist + `site:` queries | — | P3 |
+| Työmarkkinatori (official national board) | API exists but **credential-gated** (KEHA-keskus registration) | WL | Yes | Not worth registration for one candidate | — | P3 |
+| Oikotie, Lääkäritöihin.fi | overlap aggregators; leadership coverage unproven | WL | None | — | — | P3 |
+| Duodecim, Mediuutiset | **not job boards** (verified) | — | — | — | — | Drop |
+
+### Sweden
+
+| Source | URL | Access | Auth | ToS / rate-limit risk | Effort | Priority |
+|---|---|---|---|---|---|---|
+| **JobTech JobSearch API** (Platsbanken — near-total national coverage incl. all 21 regions; best public API of all five markets) | `jobsearch.api.jobtechdev.se/search?q=…` + occupation-taxonomy conceptId filters; open license "free for everyone, regardless of purpose" (verified official GitLab docs) | API | Current official examples keyless (key registration being phased out; keep optional env passthrough) | Explicitly open data; 429 on excess | **L** | **P1** |
+| Läkarkarriär / Läkartidningen jobb ("Sveriges största jobbsajt för läkare"; specialty + geography facets) | lakartidningen.se/lakarkarriar | HTML | None | robots UNVERIFIED | M | **P1** |
+| LinkedIn Sweden | `-l "Stockholm, Stockholm County, Sweden"` (string verified verbatim on LinkedIn SEO pages; ~261 verksamhetschef jobs Stockholm, ~509 överläkare nationally) | LI | None | Existing caveat | Zero | **P1** |
+| Varbi tenant RSS (regionstockholm, vgregion incl. Sahlgrenska, ki, uu, lu) | `<tenant>.varbi.com/what:rssfeed/`; detail `…/what:job/jobID:<n>` (live professor-förenad-med-överläkare ads verified) | RSS | None | Per-tenant feeds; catches combined clinical-academic posts at source | M | P2 |
+| JobTech JobStream (delta feed for standing watch) | jobstream.api.jobtechdev.se | API (stateful) | Same as JobSearch | 1 req/min limit; needs cursor state — new pattern | M-H | P3 (JobSearch covers content) |
+| Academic Positions | academicpositions.com (carries KI professor ads) | WL | None | Redundant with Varbi RSS | — | P3 |
+| Offentligajobb, Vakanser, läkarjobb.nu, Region Skåne portal | redundant with Platsbanken / ATS unverified | WL | None | — | — | P3 |
+
+### Norway
+
+| Source | URL | Access | Auth | ToS / rate-limit risk | Effort | Priority |
+|---|---|---|---|---|---|---|
+| Legejobber.no (Medical Association physician board; pre-filtered `/spesialitet/anestesiologi/`) | legejobber.no | HTML | None | robots UNVERIFIED; no API/RSS found | **L** | **P1** |
+| Jobbnorge (universities + public sector; combined professor+overlege posts — UiO/UiB/NTNU/UiT all post here) | `publicapi.jobbnorge.no/v3/Jobs?employer=<id>` — free, no auth (response shape verified from open-source consumer); employer IDs to discover at build time | API | None | Employer-ID filter, not keyword — minor twist | L-M | **P1** |
+| NAV stilling-feed (coverage backbone: majority of all Norwegian ads incl. hospital-ATS imports; **Finn.no excluded**) | `pam-stilling-feed.nav.no/api/v1/feed` — official docs verified. **Old pam-public-feed is dead (May 2025) — do not build against it** | API (event **feed**, no search) | JWT: rotating public token at `/api/publicToken`, or free email registration | Official ToS at arbeidsplassen.nav.no/vilkar-api (UNVERIFIED body); ~2-min poll etiquette | **H** (new stateful feed-consumer pattern + client-side title filtering) | P2 |
+| LinkedIn Norway | `-l "Oslo, Norway"` — avdelingsleder ads verified present, but hospital physician-leadership coverage thin | LI | None | Existing caveat | Zero | **P1** (supplementary) |
+| Webcruiter trust pages (OUS `companyLock=241110`, UNN `1555937200`, Helse Nord `8038`, Helse Vest aggregate) | candidate.webcruiter.com SPA | WL | None | JS-rendered SPA, no documented API; content flows into NAV feed anyway | — | P3 (watchlist) |
+| Finn.no (the one NAV-feed gap) | finn.no/job | WL | None to browse | Restrictive ToS, partner-only API → **do not scrape**; `site:finn.no/job` WebSearch fallback | — | P3 |
+
+### United Kingdom
+
+| Source | URL | Access | Auth | ToS / rate-limit risk | Effort | Priority |
+|---|---|---|---|---|---|---|
+| HealthJobsUK / Trac (England+Wales trusts; dedicated `Medical_and_Dental/…/Medical_Anaesthesia` category verified live with consultant listings) | healthjobsuk.com/job_list/… | HTML | None | robots UNVERIFIED; Welsh boards are Trac skins → one skill covers both | **L-M** | **P1** |
+| jobs.ac.uk (clinical-academic channel: chairs, professorships) | **Public RSS**: `/feeds/subject-areas/health-and-medical` (verified live) + HTML search | RSS | None | Lowest-effort integration in the whole project | **L** | **P1** |
+| LinkedIn UK | `-l "London, England, United Kingdom"` etc.; 1,000+ consultant-anaesthetist ads verified (many locum — `/rank` should down-weight "locum") | LI | None | Existing caveat | Zero | **P1** |
+| NHS Jobs England (canonical source incl. clinical-director ads) | jobs.nhs.uk/candidate/search/results?keyword=… (verified). Partner API is **gated** (org registration via NHSBSA) — not anonymously usable | HTML | None for search UI | Possible WAF/bot protection UNVERIFIED; commercial scrapers succeed → likely scrapeable | M | P2 |
+| HSJ Jobs (medical-director / NHS exec track) | hsjjobs.com (live Medical Director posting verified); low volume (tens of ads) | HTML or WL | None | Small board — watchlist may suffice | L-M | P2 |
+| NHS Scotland (Jobtrain) | apply.jobs.scot.nhs.uk `Job/JobDetail?JobId=<n>` verified; search params UNVERIFIED | HTML | None | Geography-dependent value | M | P2 |
+| Adzuna API (aggregator safety net) | `api.adzuna.com/v1/api/jobs/gb/search/1` — free registered app_id/app_key (verified docs) | API | Free key | Official API, clean ToS | L | P2 |
+| Find a Job (GOV.UK), HSCNI | findajob.dwp.gov.uk (clean GET URLs verified), jobs.hscni.net | HTML | None | Overlaps NHS Jobs / NI-only | L | P3 |
+| BMJ Careers | bmjcareers.com (598 live vacancies; claims 55% of consultant vacancies E+W — self-reported) | HTML (structure UNVERIFIED) | None | Try scrape at build time; else `site:` fallback | M? | P3 |
+| Guardian Jobs; RCoA / Assoc. of Anaesthetists | Guardian unverified; colleges have **no clinical vacancy boards** (verified) | WL / Drop | — | Exec-search firms (GatenbySanderson, Odgers) → watchlist for medical-director roles | — | P3 |
+
+### United States
+
+| Source | URL | Access | Auth | ToS / rate-limit risk | Effort | Priority |
+|---|---|---|---|---|---|---|
+| AAMC CareerConnect (best single academic source — live Chair-of-Anesthesiology and CMO postings verified) | careerconnect.aamc.org/jobs/?keywords=…&location=…&max=25; detail `/job/<slug>/<id>/` | HTML | None to browse | Sandbox 403 → possible CDN bot protection, test with real headers | M | **P1** |
+| WittKieffer positions page (retained academic-medicine chair searches, salary ranges published — e.g. Univ. of Maryland Chair $650–800k) | wittkieffer.com/positions, detail `/positions/<id>` (verified live) | HTML (small page) or WL | None | Single list page — ideal lightweight scrape | **L** | **P1** |
+| LinkedIn US | `-l "United States"` + 2-3 target metros; LinkedIn's own SEO page reports 298 Chair-of-Anesthesiology jobs | LI | None | Existing caveat; avoid national keyword sweeps | Zero | **P1** |
+| HigherEdJobs (academic chairs; multiple live anesthesiology chair searches verified) | higheredjobs.com `details.cfm?JobCode=<id>`; search params UNVERIFIED | HTML | None | ColdFusion-era params need discovery | M | P2 |
+| PracticeLink (~1,318 anesthesiology listings; few chair roles) | jobs.practicelink.com/jobs/anesthesiology, SEO path pages + numeric detail IDs | HTML | None to browse | robots UNVERIFIED | L-M | P2 |
+| ASA Career Center (specialty society; some leadership) | careers.asahq.org/jobs/?keywords=… (likely YM Careers platform — inferred, UNVERIFIED) | HTML | None to browse | 403 in sandbox → bot-protection test needed | M | P2 |
+| JAMA Career Center (correct domain: **careers.jamanetwork.com**, not jamacareercenter.com) | careers.jamanetwork.com/jobs/anesthesiology/ | HTML | None | Path-based pages | L | P2 |
+| PracticeMatch | practicematch.com/physicians/jobs/anesthesiology (heavy PracticeLink overlap) | HTML | None | — | L-M | P3 |
+| Korn Ferry public portal | jobs.candidate.kornferry.com (verified CMO listing; subset of assignments only) | WL | None | Many chair searches off-portal | — | P3 (watchlist) |
+| Health eCareers | healthecareers.com — unindexed + unfetchable; structure unknown | WL | Unknown | Treat as watchlist until fetch-tested | — | P3 |
+| Doximity | Auth-walled (clinician verification). **Manual only** — advise user to set Doximity job alerts | Manual | Yes | Cannot be a CLI | — | Manual |
+| Indeed / Glassdoor | ToS prohibits scraping; Indeed Publisher API discontinued | WL | — | **Flag, do not integrate** — `site:` WebSearch fallback only | — | P3 |
+| AcademicKeys | Thin anesthesiology inventory | WL | None | Low yield | — | Skip |
+
+---
+
+## 3. New and modified skills
+
+### Retire / disable (keep as reference — do not delete)
+
+| Skill | Action | Rationale |
+|---|---|---|
+| `jobindex-search`, `jobnet-search`, `jobbank-search`, `jobdanmark-search` | `enabled: false` in each SKILL.md frontmatter | Purpose-built toggle exists; **`/add-portal` copies its test helpers from `jobindex-search`** (`add-portal.md:69,90`) — deleting it breaks the generator this fork needs ~10 times; the four are also the only worked examples of the HTML-scrape contract variant. Cost: a recurring `skipped (disabled):` report line + their aggressive generic trigger phrases ("find me a job") remain — note both in fork README |
+| `freehire-search` | `enabled: false` | Explicitly tech-scoped faceting; near-zero anesthesiology-leadership yield. Keep as the REST-API reference implementation |
+
+### Reuse as-is (config only)
+
+| Skill | Change |
+|---|---|
+| `linkedin-search` | **Zero code change.** Per-market location strings live in the new `markets.md` (§4.1); `/scrape` iterates active markets × their strings. Verified strings: `"Finland"`/`"Helsinki, Uusimaa, Finland"`, `"Stockholm, Stockholm County, Sweden"`, `"Oslo, Norway"`, `"London, England, United Kingdom"`, `"United States"` + 2-3 metros. Chief-level titles post rarely → 1-2 precise queries per market with `--jobage 14` suffices. Global query budget ~12-15 LinkedIn searches per run + market rotation (§4.1) keeps volume inside the personal-use posture |
+
+### New portal skills (scaffolded via `/add-portal`, honoring the existing contract)
+
+| New skill | Market | Pattern | Notes |
+|---|---|---|---|
+| `platsbanken-search` | SE | JSON API (existing pattern) | JobTech JobSearch; resolve Specialistläkare/chef conceptIds once via keyless Taxonomy API and hard-code; optional `--api-key` env passthrough |
+| `lakarkarriar-search` | SE | HTML scrape (existing pattern) | Läkartidningen board; specialty + geography facets |
+| `varbi-search` | SE + FI (shared) | RSS, multi-tenant (mild new twist) | One skill, tenant list as config: regionstockholm, vgregion, ki, uu, lu (SE) + oulunyliopisto, UEF (FI); `/what:rssfeed/` per tenant |
+| `kuntarekry-search` | FI | JSON API (existing pattern) | LAURA portal API; harvest `client` id from frontend once; client-side title regex `ylilääkäri\|osastonylilääkäri\|johtajaylilääkäri\|professori\|anestesiolog` |
+| `laakarilehti-search` | FI | HTML scrape | Structure discovery at build time (unfetchable from sandbox) |
+| `legejobber-search` | NO | HTML scrape (existing pattern) | `/spesialitet/anestesiologi/` pre-filter; highest signal-per-effort in NO |
+| `jobbnorge-search` | NO | JSON API (existing pattern, employer-filter twist) | `publicapi.jobbnorge.no/v3/Jobs?employer=<id>`; discover UiO/UiB/NTNU/UiT employer IDs at build time; HTML search fallback for keywords |
+| `healthjobsuk-search` | UK | HTML scrape (existing pattern) | Trac network; `Medical_Anaesthesia` category page; covers England + Wales |
+| `jobsacuk-search` | UK | RSS (existing pattern) | `/feeds/subject-areas/health-and-medical` + client-side keyword filter — lowest-effort build in the project |
+| `nhsjobs-search` | UK | HTML scrape | jobs.nhs.uk candidate search; bot-protection test first; partner API not anonymously usable |
+| `aamc-search` | US | HTML scrape | careerconnect.aamc.org querystring search + slug/ID details; bot-protection test first |
+| `wittkieffer-search` | US | HTML scrape (tiny) or watchlist | One list page + `/positions/<id>` |
+
+Second wave (P2, only if the P1 set under-delivers): `duunitori-search`, `valtiolle-rss`, `laura-search` (FI); `nav-feed` consumer (NO — see new pattern below); `hsj-search`, `scotnhs-search`, `adzuna-search` (UK); `higheredjobs-search`, `practicelink-search`, `asa-search`, `jama-search` (US).
+
+### Two genuinely new patterns
+
+1. **Watchlist skill** (`watchlist-check`): a curated YAML of ~10–25 URLs (WittKieffer positions, Korn Ferry portal, Webcruiter trust pages, university professor pages, hyvinvointialue career pages, exec-search firms) polled by `/scrape` via fetch-and-diff, emitting the standard `{results:[]}` shape. Solves the "chair searches never hit a board" problem (US especially) with one skill instead of a dozen micro-scrapers.
+2. **Feed-consumer skill** (`nav-feed`, NO — deferred to P2): stateful event-feed cursor (`next_url` pagination, `If-Modified-Since`), JWT public-token handling, client-side title-regex filtering. Different enough from the stateless search contract that it should be designed once, deliberately, and possibly reused later for JobTech JobStream (SE).
+
+---
+
+## 4. Shared changes
+
+### 4.1 Multi-market configuration — new file `.claude/skills/job-scraper/markets.md`
+
+One entry per market; referenced from `search-queries.md` and CLAUDE.md's Identity block (which drops the single `Location:`/`CV language:` lines in favor of a home-base line + pointer). Each entry carries:
+
+```markdown
+## Market: Finland (FI)
+- Status: active | rotation-only | paused
+- LinkedIn location strings: "Helsinki, Uusimaa, Finland", "Finland"
+- Portal skills: kuntarekry-search, laakarilehti-search
+- Posting languages: Finnish, Swedish, English
+- Application/CV language: Finnish (Swedish acceptable in bilingual districts)
+- Cover-letter closing: "Ystävällisin terveisin,"
+- Credential status: Valvira/LVV licence — [granted / in progress / not started]
+- Language credential: [level]
+- Search titles: ylilääkäri, osastonylilääkäri, johtajaylilääkäri, professori anestesiologia
+- Notes: public-sector chief posts require Finnish; JulkiTerhikki register check
+```
+
+Consumption (minimal-invasive):
+- **`/scrape`**: one added Step 1 sub-step — read `markets.md`, loop *active* markets (per-market portals + LinkedIn location strings). **Query budget** ~12-15 LinkedIn searches/run; **market rotation** default 2-3 markets round-robin (persist `last_scraped` per market), `/scrape all` overrides — mirrors the existing `broad` argument pattern.
+- **`/rank`**: agents additionally return `market`; shortlist table shows it. Supports `/rank FI` via the existing focus-area filter.
+- **`/apply`** Step 0: resolve the posting's market from location/portal, then read that market's CV language, closing convention, and credential gate.
+- **`/setup`** Section 9: loop the geographic/portal/language questions per market; write `markets.md` alongside `search-queries.md`. `--section search` already covers re-runs.
+
+### 4.2 Language handling (FI / SV / NO / EN)
+
+- **Model: per-market CV language, not English-everywhere.** Nordic public-healthcare chief posts are posted in the national language and committees expect applications in it. Preserve the spirit of the "never switch per posting" rule at market granularity: FI→Finnish (Swedish per posting for bilingual employers), SE→Swedish, NO→Norwegian (Scandinavian mutual intelligibility accepted in NO healthcare — record the actual choice explicitly in the market entry), UK/US→English. Result: up to 4 maintained master-CV language variants deriving from the single factual master `cv/main_example.tex`.
+- **`apply.md:20`**: change "(Danish or English)" → detect Finnish / Swedish / Norwegian / English.
+- **`06-cover-letter-templates.md`**: replace the Danish closing example with a per-market closings/salutations table: `Ystävällisin terveisin` (FI), `Med vänliga hälsningar` (SE), `Med vennlig hilsen` (NO), `Kind regards / Yours sincerely` (UK), `Sincerely` (US) + "Dear Hiring Manager" equivalents.
+- **`05-cv-templates.md`**: extend the section-heading translation rule with FI/SV/NO heading sets; point the CV-language lookup at the market entry.
+- **LaTeX**: lualatex is natively UTF-8 and Latin Modern covers å ä ö æ ø — **no font change needed for the CV**. Missing piece: no babel/polyglossia is loaded → add per-language `\usepackage[finnish|swedish|norsk]{babel}` guidance (Finnish especially — long compounds hyphenate badly). Cover letter: Lato/Raleway cover Latin Extended-A, but smoke-test each language once (missing OTF glyphs fail silently). ATS check: call out Nordic diacritics explicitly in the pdftotext pass (no `�`).
+- **Verification checklist**: add "CV language matches the posting's market mapping" and "Nordic diacritics extract cleanly".
+
+### 4.3 Fit-evaluation updates (`04-job-evaluation.md`)
+
+- **(Critical, first change) Invert the relocation rule.** "Requires relocation: FAIL (deal-breaker)" — plus `/scrape` Rule 3 and `/rank`'s location veto — would silently discard essentially every job in a five-country search. Replace with: in an active market's target region = PASS; secondary region of an active market = PASS w/ note; outside all five markets = FAIL; FLAG for genuine logistics (split-site, on-call radius).
+- **Regulated-profession gate** (additive subsection reading credential status from `markets.md`):
+
+| Market | Credential gate | Language gate (public healthcare) |
+|---|---|---|
+| FI | Valvira/LVV licence + specialist registration (EU/EEA near-automatic; JulkiTerhikki public register) | Finnish for public chief posts; Swedish sufficient in bilingual counties; licensing floor YKI 3/B1, practice B2+ |
+| SE | Socialstyrelsen legitimation + specialistbevis (EU auto-recognition; anesthesiology is a listed specialty) | Swedish C1 / SVA3 for foreign-trained; verksamhetschef has **no statutory** physician requirement — "läkare krävs" is ad-specific |
+| NO | Helsedirektoratet autorisasjon + spesialistgodkjenning (EU/EEA conversion: ~3 months, 5 000 kr, via Altinn) | Norwegian B2/C1 typical; effectively native for leadership (employer policy, not statute) |
+| UK | GMC full registration + **Specialist Register** entry (Portfolio Pathway, ex-CESR, for non-UK CCT); post-Brexit EEA recognition no longer automatic; Health & Care Worker visa | English (GMC: IELTS 7.5 / OET B typical) |
+| US | ECFMG certification + USMLE, state licence, **ABA board certification** — the true hard stop: nearly all chair posts require it; the ABA Alternate Entry Path (incl. 2025 Exceptional Clinician Pathway) requires an *existing* US academic appointment with chair sponsorship | English |
+
+  Verdicts: licence granted = PASS; recognition in progress = PROCEED-flagged with date; statutory retraining required = FAIL with quoted basis. **US implication for scoring:** downgrade "chair, ABA-required" postings; upgrade "professor/faculty with AEP sponsorship potential" — a US chair is typically a *second* step.
+- **Seniority calibration.** Chief/professor postings state responsibilities and scope, not keyword lists. Reinterpret Technical Skills as clinical + governance scope match (subspecialty coverage, patient-safety/quality systems, education mandate); Experience as leadership-scope match (budget, FTE count, units, line-management level); add academic-output signals (docentur/professor qualification, publications, grants, supervision). Add the rubric note: "derive requirements from the responsibilities paragraph; never score low merely because no keyword list exists" — without it `/rank` systematically underscores the most senior postings. `/rank` should also down-weight locum/agency ads (heavy on LinkedIn UK).
+- **Salary benchmark**: per-market `salary_data_<cc>.json` or one dataset with country/currency fields — low priority, tool already degrades gracefully. If populated, extend `salary_lookup.py` suffix stripping with `oy, ab, as(a), ltd, plc, inc, llc, NHS (Foundation) Trust` (the Nordic character map already covers FI/SE/NO).
+
+### 4.4 CV-format divergence (the biggest content-side change)
+
+- The stock "exactly 2 pages" moderncv rule fits Nordic clinical-leadership applications (2-3 pages acceptable in NO) but is **wrong for UK consultant/chair and US academic applications**: UK medical CVs run ~10+ pages (GMC number, posts, management, teaching, audit/QI, full publications); US academic-medicine CVs 10-30+ pages; Finland's academic standard is the **TENK researcher-CV template** (national standard; auto-generatable from Research.fi from April 2026); Sweden requires a **meritportfölj** per university template with pedagogical competence weighted equally with scientific (Högskoleförordningen).
+- Plan: register a **long-form medical/academic CV template** via the existing `/add-template` machinery (that's exactly what it's for), make the 2-page/orphan checklist items **template-conditional**, and keep the 2-page template for Nordic clinical roles and US hospital-system (non-academic) roles. US outputs: no photo, no DOB/marital status/nationality; US spelling ("anesthesiology"); UK/EU: no photo by convention.
+- **UK Trac reality**: NHS substantive posts apply via a structured online form with a person-spec-mapped "supporting information" statement, not a free CV upload — repoint the cover-letter machinery to also draft supporting-information text scored against the person specification's essential/desirable criteria. US chair applications: letter of interest to the search committee (often c/o a named search consultant), may run 2 pages — relax the 1-page rule for that document class; tracker should model "search firm contact" as a channel.
+
+### 4.5 State & tracker
+
+- `seen_jobs.json`: add additive `"market": "FI|SE|NO|UK|US"` per entry (portal no longer implies market once LinkedIn serves five countries). No backfill — same rule as the existing `portal` field.
+- `job_search_tracker.csv`: either (a) zero-change convention — market tag in `sector`/`notes` — or (b) one-time fork migration adding a `market` column, propagated to `/outcome`, `/gmail-sync`, `/html-report`, `/notion-sync`, and the dedup readers. Recommendation: **(b)** — five markets and the dashboard will want per-market breakdowns; do it once, early.
+- Cross-market dedup needs no change (URL/company+title keys); the mass-posting consolidation step becomes more valuable, not less.
+
+---
+
+## 5. Phased roadmap
+
+Effort scale: S < ½ day, M ≈ 1 day, L ≈ 2-3 days of focused Claude Code sessions.
+
+| Phase | Work | Effort | Depends on |
+|---|---|---|---|
+| **0. Un-brick the search space** | Invert relocation FAIL in `04-job-evaluation.md` + `/scrape` Rule 3 + `/rank` veto; add regulated-profession gate table; seniority-calibration rubric | S-M | — |
+| **1. LinkedIn across all five markets** | Create `markets.md` (5 entries, credential status, location strings, Finnish/Swedish/Norwegian/English title keywords); `/setup --section search` per-market loop; `/scrape` market loop + query budget + rotation; `enabled: false` on 4 Danish skills + freehire; regenerate `search-queries.md` | M | Phase 0 |
+| **2. Language & template plumbing** | `apply.md` language detection; closings/salutations table in `06`; FI/SV/NO heading sets + babel guidance in `05`; per-language compile smoke tests; verification-checklist additions; long-form academic CV template via `/add-template` + template-conditional page rules; `market` field in `seen_jobs.json`; tracker `market` column migration | M-L | Phase 1 |
+| **3. Highest-value native board per market** | `/add-portal` builds, one per market: SE `platsbanken-search` (API, easiest — do first), NO `legejobber-search`, UK `jobsacuk-search` (RSS) **and** `healthjobsuk-search`, FI `kuntarekry-search`, US `aamc-search`. Each starts with the smoke test (list + detail + robots.txt) from a normal machine | L (≈½-1 day per portal) | Phase 1; Phase 2 for non-English handling |
+| **4. Second boards + watchlist skill** | `lakarkarriar-search`, `laakarilehti-search`, `jobbnorge-search`, `nhsjobs-search`, `wittkieffer-search`; the generic **watchlist skill** (Webcruiter trusts, Korn Ferry, university chairs pages, exec-search firms); `varbi-search` multi-tenant RSS | L | Phase 3 learnings (bot-protection reality) |
+| **5. Long tail & optional** | `nav-feed` consumer (new stateful pattern); Adzuna key; Duunitori/Valtiolle/Laura/HSJ/Scotland/HigherEdJobs/PracticeLink/ASA/JAMA per observed gaps; per-market salary datasets | as needed | Phase 4 |
+
+Rationale for the order: Phase 0 is a hard prerequisite (without it every result is vetoed); Phase 1 delivers a working five-market search in a day using zero new scrapers; Phase 3 deliberately starts with Sweden's open API (guaranteed win, calibrates the pattern) before the scrape-based builds whose bot-protection risk is unverified.
+
+---
+
+## 6. Risks and open questions
+
+1. **Sandbox-unverified fetches.** All robots.txt and most raw page structures could not be fetched from this environment. Every P1/P2 build begins with a local smoke test; a source that turns out bot-protected drops to WebSearch-fallback status rather than being fought.
+2. **Anti-bot exposure.** AAMC, ASA, PracticeLink returned 403 in-sandbox (possibly proxy-side); NHS Jobs WAF status unknown. Mitigation: browser UA + backoff already in the CLI pattern; keep volume personal-use; accept degradation to `site:` fallback.
+3. **ToS red lines.** Finn.no (restrictive ToS, partner-only API), Indeed/Glassdoor (scraping prohibited, API discontinued), Doximity (auth wall), Työmarkkinatori API (registration-gated), NHS Jobs partner API (org-gated): **flagged, not planned around** — covered by WebSearch fallback, watchlist, or manual alerts only. LinkedIn stays within the existing skill's documented personal-use, low-volume posture; the query budget + market rotation exist to keep 5-market usage inside it.
+4. **Coverage gap: senior roles that never hit boards.** US chairs (and some UK medical-director posts) run through retained search firms and networks. The watchlist skill + "search firm contact" as a tracker channel mitigate; the framework should also surface proactive-outreach advice at this seniority rather than pretending boards are the whole market.
+5. **US eligibility cliff.** Without ABA certification, US chair postings are largely out of reach on paper (AEP requires a prior US academic appointment). Open question for the user: treat the US as (a) professor-first market (AEP-sponsorship-potential roles scored up), (b) already-certified (update profile), or (c) deprioritized?
+6. **CV-format divergence.** 2-page moderncv vs 10+-page UK/US academic CVs vs TENK template (FI) vs meritportfölj (SE) — the framework's page-count verification becomes template-conditional, which touches a core invariant. Open question: build one "long-form academic CV" LaTeX template, or per-market variants (TENK-structured for FI, person-spec-mapped for UK)?
+7. **Language production quality.** Finnish/Swedish/Norwegian cover letters and CVs will be LLM-drafted in languages the reviewer agent must also critique; the drafter-reviewer loop mitigates but a native-speaker read before submission is advisable — worth a checklist line.
+8. **Kuntarekry/LAURA API stability.** The portal API is verified only from public consumer code, is not officially documented for third parties, and the client-id must be harvested from the frontend. Fallback: the WP `json-jobs` endpoint or HTML scrape.
+9. **Norway feed-pattern cost.** The NAV stilling-feed's stateful consumer is the priciest single build; Legejobber + Jobbnorge may cover the need. Decision deferred to Phase 5 on observed gap evidence.
+10. **Rotation vs freshness.** Market rotation cuts per-run volume but can delay seeing a posting by a few days; chief-level postings typically run 3-6-week application windows, so the trade-off is acceptable — worth stating in `markets.md` so expectations are set.
+
+---
+
+## Sources
+
+Per-market verification evidence (live URLs checked 2026-07) is embedded in the Phase 2 analysis reports; headline anchors: JobTech docs (gitlab.com/arbetsformedlingen), NAV pam-stilling-feed (github.com/navikt), Jobbnorge public API (dss-web/jobbnorge-block), Kuntarekry LAURA API (Jankku/kuntarekry-mobile), jobs.ac.uk `/feeds`, NHSBSA NHS-Jobs API FAQ, ABA Alternate Entry Path (theaba.org), Helsedirektoratet EU/EEA specialist pages, Socialstyrelsen legitimation pages, Valvira/LVV JulkiTerhikki, TENK CV template (tenk.fi), Högskoleförordningen (riksdagen.se), gov.uk Health & Care Worker visa, RCoA Portfolio Pathway.
