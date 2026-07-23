@@ -1,81 +1,100 @@
 # Search Queries for Job Scraper
 
-<!-- SETUP: Customize these queries based on your skills, target roles, and location -->
+<!-- SETUP: Regenerated for the FI/SE/NO/UK/US anesthesiology-leadership retarget. Re-run `/setup --section search` to adjust. -->
+
+Per-market location strings, portal skills, title sets, rotation, and the LinkedIn query budget live in **`markets.md`** (this directory) — that file drives the market loop. This file defines the query *categories* and the WebSearch `site:` fallback templates.
 
 ## Installed portal CLIs (primary for `/scrape`)
 
-`/scrape` discovers every portal skill under `.agents/skills/*/SKILL.md` and runs its CLI first. Shipped country-agnostic CLIs include `linkedin-search` and `freehire-search`; Danish demos and any skill you add with `/add-portal` are included the same way. You do **not** need a matching `site:` line below for those CLIs to run.
+`/scrape` discovers every portal skill under `.agents/skills/*/SKILL.md` and runs its CLI first. Currently enabled: `linkedin-search` (all markets, location per `markets.md`) and `freehire-search` (Track B, `--region eu --remote remote`). The four Danish demo portals are installed but `enabled: false`. Market-specific skills are added with `/add-portal` per the plan in `docs/RETARGET_PLAN.md` §3.
 
-The `site:` query templates in this file are the **WebSearch fallback** — for portals without a CLI, company career pages, or when a CLI fails.
-
-## Search Sites
-
-Primary (your market's job boards - scaffold one with `/add-portal`):
-- **[YOUR_JOB_BOARD]** - your market's largest general job board
-- **linkedin.com/jobs** - LinkedIn job listings (filter: [YOUR_COUNTRY] / [YOUR_CITY]); also covered by `linkedin-search` CLI
-- **[YOUR_INDUSTRY_JOB_BOARD]** - a niche/industry board for your field (optional)
-- **[YOUR_ADDITIONAL_JOB_BOARD]** - another major board for your market (optional)
-
-Secondary (company career pages via Google):
-- Direct Google searches with `site:` filters for known target companies
+The `site:` query templates below are the **WebSearch fallback** — for boards without a CLI yet, boards whose ToS forbids scraping (Finn.no, Indeed, Glassdoor), or when a CLI fails.
 
 ## Query Categories
 
-Queries are grouped by priority. Each query should be combined with your location terms (e.g. your city, region, or metro area) where the site supports it.
+Combine each query with the market's location strings from `markets.md`. Respect the query budget: 1-2 precise queries per market per run, `--jobage 14`.
 
-### Priority 1: [YOUR_PRIMARY_ROLE_TYPE]
+### Priority 1: Track A — department-chief / clinical-director roles
 
-These match your strongest and most desired career direction.
-
-```
-site:[YOUR_JOB_BOARD] "[YOUR_PRIMARY_JOB_TITLE]" [YOUR_CITY]
-site:[YOUR_JOB_BOARD] "[YOUR_KEY_SKILL]" [YOUR_CITY]
-site:linkedin.com/jobs "[YOUR_PRIMARY_JOB_TITLE]" [YOUR_COUNTRY]
-```
-
-### Priority 2: [YOUR_DOMAIN_EXPERTISE]
-
-These match your domain expertise.
+The primary career direction: permanent senior clinical leadership in anesthesiology.
 
 ```
-site:[YOUR_JOB_BOARD] [YOUR_DOMAIN_KEYWORD_1] [YOUR_CITY] OR [YOUR_REGION]
-site:[YOUR_JOB_BOARD] [YOUR_DOMAIN_KEYWORD_2] [YOUR_COUNTRY]
-site:linkedin.com/jobs [YOUR_DOMAIN_KEYWORD_1] [YOUR_CITY] [YOUR_COUNTRY]
+FI: "ylilääkäri" OR "osastonylilääkäri" (anestesiologia)
+SE: "verksamhetschef" anestesi; "överläkare" "anestesi och intensivvård"
+NO: "avdelingsoverlege"; "avdelingsleder" anestesi
+UK: "clinical director" anaesthesia; "consultant anaesthetist" (down-weight locum)
+US: "chief of anesthesiology"; "vice chair" anesthesiology
 ```
 
-### Priority 3: [YOUR_ADJACENT_ROLE_TYPE]
+### Priority 2: Track A — clinical-academic leadership
 
-Adjacent roles you could pivot into.
-
-```
-site:[YOUR_JOB_BOARD] "[YOUR_ADJACENT_TITLE_1]" [YOUR_KEY_SKILL] [YOUR_CITY]
-site:[YOUR_JOB_BOARD] "[YOUR_ADJACENT_TITLE_2]" [YOUR_KEY_SKILL] [YOUR_CITY]
-```
-
-### Priority 4: Broader Technical / Consulting
-
-Wider net for general technical roles.
+Professorships and combined clinical-academic posts.
 
 ```
-site:[YOUR_JOB_BOARD] [YOUR_KEY_SKILL] developer [YOUR_CITY]
-site:linkedin.com/jobs "[YOUR_KEY_SKILL] developer" [YOUR_CITY]
-site:[YOUR_JOB_BOARD] "technical consultant" [YOUR_DOMAIN] [YOUR_CITY]
+FI: "professori" anestesiologia
+SE: "professor" anestesiologi (Varbi tenants carry professor-förenad-med-överläkare posts)
+NO: "professor" anestesiologi (Jobbnorge: UiO/UiB/NTNU/UiT)
+UK: "professor of anaesthesia" (jobs.ac.uk feed)
+US: "professor of anesthesiology" — professor-first posture: prefer faculty roles with AEP sponsorship potential over ABA-required chair posts
+```
+
+### Priority 3: Track B — industry roles (tech, pharma/CRO, finance/insurance)
+
+Adjacent roles where physician expertise applies; scored against the Track B taxonomy, not the chief-role rubric. Rotates with Track A under the query budget.
+
+```
+EN (all markets + Remote-EU): "Chief Medical Officer"; "Medical Director"; "VP Medical Affairs"; "Medical Monitor"; "Pharmacovigilance Physician" OR "Drug Safety Physician"; "Clinical Development Physician"; "Medical Advisor"; "Clinical Informatics Director"; "Physician Executive"; "Medical Underwriting Director"; "Health AI Researcher"
+FI: "lääketieteellinen johtaja"; "asiantuntijalääkäri"; "vakuutuslääkäri"
+SE: "medicinsk chef" OR "medicinsk direktör"; "medicinsk rådgivare"; "försäkringsläkare"; "bolagsläkare"
+NO: "medisinsk direktør" OR "medisinsk sjef"; "medisinsk rådgiver"; "forsikringslege"
+```
+
+Anesthesia-relevant AND-terms for device/monitoring companies: perioperative, critical care, patient monitoring, anesthesia devices, sedation, pain management, airway.
+
+### Priority 4: Broader senior-physician net
+
+Wider net when the top categories run dry in a market.
+
+```
+FI: "erikoislääkäri" anestesiologia johto
+SE: "sektionschef" anestesi; "medicinskt ledningsansvarig"
+NO: "seksjonsoverlege" anestesi
+UK: "medical director" NHS trust
+US: "medical director" anesthesiology OR "perioperative services"
+```
+
+## WebSearch `site:` fallback templates
+
+Use for boards without a CLI (or ToS-blocked from scraping). Substitute the market's title terms:
+
+```
+site:kuntarekry.fi <title>                      (FI — until kuntarekry-search is built)
+site:laakarilehti.fi <title>                    (FI)
+site:arbetsformedlingen.se/platsbanken <title>  (SE — until platsbanken-search is built)
+site:lakartidningen.se <title>                  (SE)
+site:legejobber.no <title>                      (NO)
+site:jobbnorge.no <title>                       (NO)
+site:finn.no/job <title>                        (NO — WebSearch ONLY: restrictive ToS, never scrape)
+site:jobs.nhs.uk <title>                        (UK)
+site:healthjobsuk.com <title>                   (UK)
+site:jobs.ac.uk <title>                         (UK)
+site:hsjjobs.com "medical director"             (UK)
+site:careerconnect.aamc.org <title>             (US)
+site:wittkieffer.com/positions anesthesiology   (US)
+site:careers.jamanetwork.com anesthesiology     (US)
+site:pharmiweb.jobs "medical director"          (Track B, Remote-EU)
+site:jobs.biospace.com "medical director"       (Track B, US)
+site:indeed.com <title>                         (any — WebSearch ONLY: ToS prohibits scraping)
 ```
 
 ## Location Filter
 
-When evaluating results, verify the job location is within reasonable commute distance from your home. Define acceptable areas:
-- [YOUR_CITY] and surrounding areas
-- [ACCEPTABLE_AREA_1]
-- [ACCEPTABLE_AREA_2]
-- [BORDERLINE_AREA] (borderline - ~X min by transit)
-- [TOO_FAR_AREA] (too far)
+Location logic is market-based (see `04-job-evaluation.md`): a job in an active market's target region passes; secondary regions pass with a note; remote-EU/global-remote passes for Track B roles; only jobs outside all active markets fail. Genuine logistics friction (split-site, on-call radius) is flagged, not excluded.
 
 ## Date Filter
 
-Only include jobs posted within the last 14 days, or with an application deadline that has not yet passed. If a posting date cannot be determined, include it but flag as "date unknown".
+Only include jobs posted within the last 14 days, or with an application deadline that has not yet passed. If a posting date cannot be determined, include it but flag as "date unknown". (Chief-level postings typically run 3-6-week application windows — a posting seen a few days late via market rotation is still actionable.)
 
 ## Adapting Queries
 
-If the user specifies a focus area, select queries from the matching category and also generate 2-3 custom queries for that focus. For example:
-- "/scrape [focus_area]" -> relevant category queries + custom focus-specific queries
+If the user specifies a focus area, select queries from the matching category and also generate 2-3 custom queries for that focus. A market code as focus (e.g. "/scrape FI") scopes the run to that market's queries.

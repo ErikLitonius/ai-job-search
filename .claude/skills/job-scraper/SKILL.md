@@ -29,6 +29,8 @@ The user triggers this skill by saying things like:
 
 Optional arguments:
 - A focus area, e.g. "/scrape data science" or "/scrape geophysics"
+- A market code from `markets.md` (e.g. "/scrape FI", "/scrape UK") to scrape only that market, even if it is `rotation-only`
+- "all" to run every active market in one run, overriding rotation, e.g. "/scrape all"
 - "broad" to run all search categories, e.g. "/scrape broad"
 - "health" to run the portal health check only (Step 4.75), without searching, deduplicating, or presenting jobs - e.g. "/scrape health", or "/scrape health jobnet" to probe one portal even if disabled
 
@@ -41,10 +43,25 @@ Optional arguments:
 1. Read `job_scraper/seen_jobs.json` (create if missing - start with `{"seen": {}}`)
 2. Read `job_search_tracker.csv` to extract already-applied companies+roles
 3. Read `search-queries.md` (this directory) for the search strategy
+4. Read `markets.md` (this directory) for the active markets, per-market location strings/titles/portals, the query budget, and rotation state. If the file is missing, run single-market from `search-queries.md` alone (pre-multi-market behavior).
 
 ### Step 1: Search
 
 Read `search-queries.md` (this directory) for the search strategy. By default, run the top 3 priority query categories. If the user said "broad", run all categories. If the user specified a focus area (e.g. "data science"), prioritize queries from that category.
+
+#### 1-pre. Select markets for this run (multi-market mode)
+
+If `markets.md` exists, pick this run's markets before searching:
+
+1. **Named market** (e.g. `/scrape FI`): run only that market, even if `rotation-only`.
+2. **`/scrape all`**: run every `active` market.
+3. **Default**: round-robin — the 2-3 `active` markets with the oldest `Last scraped:` value (`never` sorts first). Skip `paused` and `rotation-only` markets.
+
+For each selected market, the market entry drives the search: its **portal skills** run in Step 1b (a portal listed under a market tags its results with that market), and its **LinkedIn location strings × search titles** become the `linkedin-search` calls. Rotate **tracks** the same way as markets: if running both tracks would exceed the query budget, run the track least recently covered and note the other as deferred.
+
+**Query budget (hard cap):** ~12-15 `linkedin-search` calls per run, total across all markets — see `markets.md`. Prefer 1-2 precise chief-level title queries per market with `--jobage 14` over broad sweeps. Portal-CLI calls are outside this cap but stay low-volume per portal. Never exceed the budget to cover more markets — that is what rotation is for.
+
+After searching, update each covered market's `Last scraped:` line in `markets.md` to today's date.
 
 **Use the installed CLI tools as the primary search mechanism.** Fall back to `WebSearch` only for portals that do not have a CLI skill, or if `bun` is unavailable on the system.
 
@@ -61,6 +78,8 @@ If this fails (bun not installed), skip to **1c (WebSearch fallback)** for all p
 Discover all installed portal CLI skills by reading every `SKILL.md` found under `.agents/skills/*/SKILL.md`. Each file documents that portal's exact CLI flags and usage examples. **Use each portal's own documented interface — do not guess flags.** This approach automatically includes any new portals added via `/add-portal` without requiring changes to this file.
 
 **Honor the `enabled` toggle.** A portal is enabled unless its `SKILL.md` frontmatter sets `enabled: false` (a missing key means enabled — the default). Skip each disabled portal and record it for the Step 5 summary. A fork can thus keep a portal installed but sit out a run without deleting its directory.
+
+**Honor market selection.** In multi-market mode (Step 1-pre), a portal listed under a specific market in `markets.md` runs only when that market is selected for this run, and its results are tagged with that market. Portals not listed under any market (market-agnostic CLIs like `linkedin-search` and `freehire-search`) run per the selected markets' location strings/facets instead.
 
 For each **enabled** portal skill:
 
@@ -81,7 +100,7 @@ Use `WebSearch` for:
 - Any portal whose CLI fails at runtime
 - When bun is unavailable (Step 1a failed)
 
-Use the site-specific query strings from `search-queries.md` directly as WebSearch queries for these portals.
+Use the site-specific query strings from `search-queries.md` directly as WebSearch queries for these portals. In multi-market mode, each selected market's `WebSearch fallback:` line in `markets.md` lists the `site:` hosts to cover for boards whose portal skill is not yet built (or is ToS-blocked from scraping, e.g. Finn.no).
 
 ### Step 2: Fetch & Parse
 

@@ -306,15 +306,26 @@ For each reference:
 - Relationship to the user
 
 ### Section 9: Job Search Configuration
-This section generates the search queries that power `/scrape`. Use the information from Sections 1, 4, and 7 to build targeted queries.
+This section generates the search queries that power `/scrape` and the per-market configuration in `.claude/skills/job-scraper/markets.md`. Use the information from Sections 1, 4, and 7 to build targeted queries.
 
-Ask about:
-- **Role titles to search for:** "What job titles should I search for? For example: Data Scientist, ML Engineer, Geophysicist." Collect 3-8 specific titles.
+First ask which **markets** (countries/regions) the search covers — one is fine; a multi-country search lists each. A "remote" pseudo-market (e.g. Remote-EU) counts as a market of its own for roles advertised without a commute geography.
+
+Then, **for each market**, ask and record into that market's entry in `markets.md`:
+
+- **Role titles to search for:** "What job titles should I search for in <market>, in the language postings actually use there?" Collect 3-8 specific titles per market. If the candidate is open to adjacent industry roles (Track B) as well as their primary track, collect both title sets and mark the market's active tracks.
+- **Geographic scope within the market:** target region(s) vs. secondary regions — relocation *within* an active market is in scope by default; note any regions that are out.
+- **LinkedIn location strings:** the exact place strings `linkedin-search -l` should use (e.g. "Stockholm, Stockholm County, Sweden").
+- **Job portals for this market:** "`/scrape` auto-discovers portal skills under `.agents/skills/`. Which local boards matter in <market>?" Point at `/add-portal` for boards without a skill; record `site:` WebSearch fallbacks for the rest.
+- **Application/CV language and closing:** which language applications in this market are written in, and the conventional cover-letter closing.
+- **Credential status (regulated professions only):** if the profession is licensed (medicine, law, etc.), record the market's licence/registration status and any language credential — `04-job-evaluation.md`'s eligibility gate reads these lines.
+- **Rotation status:** `active` (scraped in rotation), `rotation-only` (only on `/scrape all` or by name), or `paused`.
+
+Market-independent questions (once):
 - **Key skills as search terms:** "Which of your skills are most likely to appear in job postings?" Pick 3-5 that are distinctive and searchable.
 - **Target companies (optional):** "Are there specific companies you'd like to monitor for openings?"
-- **Geographic scope:** "Which cities or regions should I search in? How far are you willing to commute?" Use this to define the location filter tiers (ideal, acceptable, borderline, too far).
-- **Job portals:** "The framework ships country-agnostic search CLIs (`linkedin-search`, `freehire-search`) plus Danish portal demos (Jobindex, Jobbank, Jobdanmark, Jobnet). `/scrape` auto-discovers whatever portal skills are installed under `.agents/skills/`. Which of these fit your market, and do you use other job boards?" If the user needs a local board that is not shipped, guide them to `/add-portal` (market-specific skills live in their fork). WebSearch/`site:` queries remain the fallback for portals without a CLI skill.
-- **CV language:** "Should your CVs be written in English (the default, accepted in most markets), or in your market's language?" Record the answer as a `CV language: <language>` line in CLAUDE.md's Identity section. Cover letters always match each posting's language automatically; this setting governs the CV only. If the user is unsure, keep English and note they can re-run `/setup --section search` to change it.
+- **Query budget:** confirm the default `/scrape` budget (~12-15 LinkedIn searches/run, 2-3 markets per run round-robin) or adjust it in `markets.md`.
+
+For a single-market setup, `markets.md` gets one entry and rotation is a no-op; the location filter tiers (ideal, acceptable, borderline, too far) in `search-queries.md` still apply within it.
 
 **Important:** Also suggest role types the user may not have considered, based on their skill profile. For example:
 - If they have strong Python + domain expertise: "Have you considered roles like 'Technical Consultant' or 'Solutions Engineer' in your domain?"
@@ -355,8 +366,10 @@ Create STAR examples from their actual experience (at least 3-4 examples). Path 
 ### 7. Update `cv/main_example.tex`
 Replace placeholder personal data with their actual name, contact info, and add their education and most recent experience entries.
 
-### 8. Generate `.claude/skills/job-scraper/search-queries.md`
-Replace all placeholder tokens in the search queries file with the user's actual information from Section 9 (or the equivalent follow-up questions in Path A's Step A7):
+### 8. Generate `.claude/skills/job-scraper/markets.md` and `search-queries.md`
+Write one entry per market in `.claude/skills/job-scraper/markets.md` (status, tracks, LinkedIn location strings, portal skills, languages, closing, credential status, search titles per track, `Last scraped: never`) from the Section 9 answers.
+
+Then replace all placeholder tokens in the search queries file with the user's actual information from Section 9 (or the equivalent follow-up questions in Path A's Step A7):
 - Replace `[YOUR_PRIMARY_ROLE_TYPE]`, `[YOUR_PRIMARY_JOB_TITLE]`, etc. with actual role titles
 - Replace `[YOUR_KEY_SKILL]`, `[YOUR_DOMAIN_KEYWORD_1]`, etc. with actual skills and domain terms
 - Replace `[YOUR_CITY]`, `[YOUR_COUNTRY]`, `[YOUR_REGION]` with actual location
@@ -382,6 +395,7 @@ Present a summary:
 > - `.claude/skills/job-application-assistant/05-cv-templates.md` - CV templates with your profile statements
 > - `.claude/skills/job-application-assistant/07-interview-prep.md` - STAR examples from your experience
 > - `cv/main_example.tex` - Your LaTeX CV template
+> - `.claude/skills/job-scraper/markets.md` - Per-market search configuration for `/scrape`
 > - `.claude/skills/job-scraper/search-queries.md` - Job search queries for `/scrape`
 >
 > **Try it out:**

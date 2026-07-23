@@ -1,0 +1,126 @@
+# Markets Configuration
+
+<!-- SETUP: Run `/setup --section search` to update credential status, tracks, and rotation. -->
+
+This file defines the active job-search markets. It is consumed by:
+
+- **`/scrape`** — loops the *active* markets: runs each market's portal skills plus `linkedin-search` with that market's location strings and search titles, within the query budget and rotation rules below.
+- **`/rank`** — passes the active-market list to scoring agents for the location PASS/FAIL/FLAG classification.
+- **`/apply`** — resolves a posting's market from its location/portal, then reads that market's CV language, cover-letter closing, and credential gate.
+- **`04-job-evaluation.md`** — the regulated-profession gate reads each market's `Credential status:` / `Language credential:` lines.
+
+## Tracks
+
+- **Track A (clinical):** permanent department-chief and senior clinical-academic leadership roles (ylilääkäri / verksamhetschef / avdelingsoverlege / clinical director / department chair; professor).
+- **Track B (industry):** adjacent roles where physician expertise applies — health-tech/tech (CMO, medical director, clinical AI), pharma/CRO medical affairs, insurance/finance medical officer, consulting. Track B roles are scored against the Track B taxonomy (`docs/RETARGET_PLAN.md` §7.1), not the clinical chief-role rubric, and carry their own (usually laxer) license requirements.
+
+## Query budget and rotation
+
+- **Global LinkedIn budget: ~12-15 searches per `/scrape` run** — a hard cap that keeps five-market usage inside the linkedin-search skill's personal-use, low-volume posture. Portal-skill CLI calls are outside this cap but stay low-volume per portal.
+- **Market rotation:** by default each run covers 2-3 markets round-robin, picking the least-recently-scraped active markets (`Last scraped:` below — update it after each run). `/scrape all` overrides and runs every active market.
+- **Track rotation:** alternate Track A and Track B query sets the same way when the budget would otherwise be exceeded (Track B adds ~4-6 LinkedIn queries per run).
+- **Freshness trade-off:** rotation can delay first sight of a posting by a few days. Chief-level postings typically run 3-6-week application windows, so this is acceptable — do not "fix" it by exceeding the budget.
+- A market set to `rotation-only` is skipped by default runs and only included by `/scrape all` or when named explicitly (e.g. `/scrape UK`). `paused` markets are never scraped but keep their config.
+
+---
+
+## Market: Finland (FI)
+
+- Status: active
+- Tracks: A, B
+- LinkedIn location strings: "Helsinki, Uusimaa, Finland", "Finland"
+- Portal skills: kuntarekry-search (planned), laakarilehti-search (planned)
+- WebSearch fallback: `site:kuntarekry.fi`, `site:laakarilehti.fi`, `site:duunitori.fi`
+- Posting languages: Finnish, Swedish, English
+- Application/CV language: Finnish (Swedish acceptable in bilingual districts)
+- Cover-letter closing: "Ystävällisin terveisin,"
+- Credential status: Valvira/LVV licence — [TO CONFIRM: granted / in progress / not started]
+- Language credential: [TO CONFIRM: YKI level]
+- Search titles (Track A): ylilääkäri, osastonylilääkäri, johtajaylilääkäri, professori anestesiologia
+- Search titles (Track B): lääketieteellinen johtaja, asiantuntijalääkäri, vakuutuslääkäri, Chief Medical Officer
+- Last scraped: never
+- Notes: public-sector chief posts require Finnish; JulkiTerhikki register check. Kuntarekry carries the live ylilääkäri/osastonylilääkäri ads; Lääkärilehti is where senior physician ads concentrate.
+
+## Market: Sweden (SE)
+
+- Status: active
+- Tracks: A, B
+- LinkedIn location strings: "Stockholm, Stockholm County, Sweden", "Sweden"
+- Portal skills: platsbanken-search (planned), lakarkarriar-search (planned), varbi-search (planned, shared with FI)
+- WebSearch fallback: `site:arbetsformedlingen.se/platsbanken`, `site:lakartidningen.se/lakarkarriar`
+- Posting languages: Swedish, English
+- Application/CV language: Swedish
+- Cover-letter closing: "Med vänliga hälsningar,"
+- Credential status: Socialstyrelsen legitimation + specialistbevis — [TO CONFIRM: granted / in progress / not started]
+- Language credential: [TO CONFIRM: level; C1/SVA3 typical for foreign-trained]
+- Search titles (Track A): verksamhetschef anestesi, överläkare anestesi och intensivvård, professor anestesiologi
+- Search titles (Track B): medicinsk chef, medicinsk direktör, medicinsk rådgivare, försäkringsläkare, bolagsläkare
+- Last scraped: never
+- Notes: Platsbanken (JobTech) has near-total national coverage via an explicitly open API; verksamhetschef has no statutory physician requirement — "läkare krävs" is ad-specific.
+
+## Market: Norway (NO)
+
+- Status: active
+- Tracks: A, B
+- LinkedIn location strings: "Oslo, Norway", "Norway"
+- Portal skills: legejobber-search (planned), jobbnorge-search (planned)
+- WebSearch fallback: `site:legejobber.no`, `site:jobbnorge.no`, `site:finn.no/job` (Finn.no is WebSearch-only — restrictive ToS, never scrape)
+- Posting languages: Norwegian, English
+- Application/CV language: Norwegian — [TO CONFIRM: Scandinavian mutual intelligibility is accepted in NO healthcare; record the actual language choice here]
+- Cover-letter closing: "Med vennlig hilsen,"
+- Credential status: Helsedirektoratet autorisasjon + spesialistgodkjenning — [TO CONFIRM: granted / in progress / not started]
+- Language credential: [TO CONFIRM: level; B2/C1 typical, effectively native for leadership]
+- Search titles (Track A): avdelingsoverlege, avdelingsleder anestesi, overlege anestesiologi, professor anestesiologi
+- Search titles (Track B): medisinsk direktør, medisinsk sjef, medisinsk rådgiver, forsikringslege
+- Last scraped: never
+- Notes: LinkedIn physician-leadership coverage is thin in NO — the native boards matter more here. NAV stilling-feed is the P2 coverage backbone (stateful feed pattern, deferred).
+
+## Market: United Kingdom (UK)
+
+- Status: active
+- Tracks: A, B
+- LinkedIn location strings: "London, England, United Kingdom", "United Kingdom"
+- Portal skills: healthjobsuk-search (planned), jobsacuk-search (planned), nhsjobs-search (planned)
+- WebSearch fallback: `site:jobs.nhs.uk`, `site:healthjobsuk.com`, `site:jobs.ac.uk`, `site:hsjjobs.com`
+- Posting languages: English
+- Application/CV language: English (UK spelling: anaesthesia, anaesthetist)
+- Cover-letter closing: "Yours sincerely," (named addressee) / "Kind regards,"
+- Credential status: GMC full registration + Specialist Register entry — [TO CONFIRM: granted / Portfolio Pathway in progress / not started]
+- Language credential: English — [TO CONFIRM: IELTS 7.5 / OET B if required]
+- Search titles (Track A): clinical director anaesthesia, consultant anaesthetist, professor of anaesthesia, medical director NHS
+- Search titles (Track B): Chief Medical Officer, VP Medical Affairs, Medical Director, Medical Monitor, Pharmacovigilance Physician
+- Last scraped: never
+- Notes: down-weight locum/agency ads (heavy on LinkedIn UK). NHS substantive posts apply via Trac's structured form with a person-spec-mapped supporting-information statement, not a free CV upload. Post-Brexit: EEA specialist recognition is no longer automatic; Health & Care Worker visa route.
+
+## Market: United States (US)
+
+- Status: active
+- Tracks: A, B
+- LinkedIn location strings: "United States", "Boston, Massachusetts, United States", "New York, New York, United States"
+- Portal skills: aamc-search (planned), wittkieffer-search (planned)
+- WebSearch fallback: `site:careerconnect.aamc.org`, `site:wittkieffer.com/positions`, `site:careers.jamanetwork.com`, `site:higheredjobs.com`
+- Posting languages: English
+- Application/CV language: English (US spelling: anesthesiology; no photo, no DOB/marital status/nationality)
+- Cover-letter closing: "Sincerely,"
+- Credential status: ECFMG + USMLE + state licence + ABA board certification — [TO CONFIRM: status per component]
+- Language credential: English
+- Search titles (Track A): professor of anesthesiology, vice chair anesthesiology, chief of anesthesiology, chair of anesthesiology
+- Search titles (Track B): Chief Medical Officer, Physician Executive, Medical Director, Clinical Informatics Director, Health AI Researcher
+- Last scraped: never
+- Notes: **professor-first posture** — without ABA certification nearly all chair posts are out of reach on paper; score up faculty roles with Alternate-Entry-Path sponsorship potential, score down "chair, ABA required" (see `04-job-evaluation.md`). Avoid national keyword sweeps on LinkedIn; use 2-3 target metros. Retained search firms run many chair searches — watchlist + proactive outreach matter more here than boards.
+
+## Market: Remote-EU (pseudo-market, Track B only)
+
+- Status: active
+- Tracks: B
+- LinkedIn location strings: "European Union" (with `--remote remote`), "Remote"
+- Portal skills: freehire-search (`--region eu --remote remote`); pharmiweb-search (planned, Phase 4), biospace-search (planned, Phase 4)
+- WebSearch fallback: `site:pharmiweb.jobs`, `site:jobs.biospace.com`
+- Posting languages: English
+- Application/CV language: English
+- Cover-letter closing: "Kind regards,"
+- Credential status: n/a — Track B roles are gated by their own license requirement (§7.1 taxonomy), typically MD + past licensed practice, not a current local licence
+- Language credential: n/a
+- Search titles (Track B): Medical Director, Medical Monitor, Pharmacovigilance Physician, Drug Safety Physician, Clinical Development Physician, Medical Advisor
+- Last scraped: never
+- Notes: pharma/CRO and advisory roles are advertised EU-remote, outside any commute geography. Anesthesia-relevant AND-terms for device/monitoring companies: perioperative, critical care, patient monitoring, anesthesia devices, sedation, pain management, airway. Per the multi-market location logic, remote-EU/global-remote = PASS for Track B roles.
