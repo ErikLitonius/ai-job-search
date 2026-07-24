@@ -69,7 +69,7 @@ Use for boards without a CLI (or ToS-blocked from scraping). Substitute the mark
 
 ```
 site:kuntarekry.fi <title>                      (FI — CLI built 2026-07-24; fallback if it fails)
-site:laakarilehti.fi <title>                    (FI)
+site:laakarilehti.fi <title>                    (FI — CLI built 2026-07-24; fallback if it fails)
 site:arbetsformedlingen.se/platsbanken <title>  (SE — CLI built 2026-07-24; fallback if it fails)
 site:lakarkarriar.se <title>                    (SE — CLI built 2026-07-24; the board is lakarkarriar.se, lakartidningen.se/lakarkarriar is a stub)
 site:legejobber.no <title>                      (NO — CLI built 2026-07-24; fallback if it fails)

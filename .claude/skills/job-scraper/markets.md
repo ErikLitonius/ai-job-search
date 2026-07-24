@@ -29,8 +29,8 @@ This file defines the active job-search markets. It is consumed by:
 - Status: active
 - Tracks: A, B
 - LinkedIn location strings: "Helsinki, Uusimaa, Finland", "Finland"
-- Portal skills: kuntarekry-search (built 2026-07-24), varbi-search (built 2026-07-24, shared with SE — tenants oulunyliopisto/uef), laakarilehti-search (planned)
-- WebSearch fallback: `site:laakarilehti.fi`, `site:duunitori.fi` (kuntarekry.fi now has a CLI)
+- Portal skills: kuntarekry-search (built 2026-07-24), varbi-search (built 2026-07-24, shared with SE — tenants oulunyliopisto/uef), laakarilehti-search (built 2026-07-24 — small premium board, empty results are normal)
+- WebSearch fallback: `site:duunitori.fi` (kuntarekry.fi and laakarilehti.fi now have CLIs)
 - Posting languages: Finnish, Swedish, English
 - Application/CV language: Finnish (Swedish acceptable in bilingual districts)
 - Cover-letter closing: "Ystävällisin terveisin,"
