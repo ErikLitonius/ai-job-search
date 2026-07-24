@@ -63,7 +63,7 @@ This file defines the active job-search markets. It is consumed by:
 - Status: active
 - Tracks: A, B
 - LinkedIn location strings: "Oslo, Norway", "Norway"
-- Portal skills: legejobber-search (built 2026-07-24), jobbnorge-search (planned)
+- Portal skills: legejobber-search (built 2026-07-24), jobbnorge-search (built 2026-07-24 — universities/public sector only; hospitals recruit via Webcruiter → watchlist)
 - WebSearch fallback: `site:legejobber.no`, `site:jobbnorge.no`, `site:finn.no/job` (Finn.no is WebSearch-only — restrictive ToS, never scrape)
 - Posting languages: Norwegian, English
 - Application/CV language: Norwegian (confirmed choice — Swedish would be accepted via Scandinavian mutual intelligibility, but applications are drafted in Norwegian bokmål)
