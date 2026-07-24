@@ -32,7 +32,7 @@ Professorships and combined clinical-academic posts.
 
 ```
 FI: "professori" anestesiologia
-SE: "professor" anestesiologi (Varbi tenants carry professor-förenad-med-överläkare posts)
+SE: "professor" anestesiologi (varbi-search CLI covers the tenants carrying professor-förenad-med-överläkare posts)
 NO: "professor" anestesiologi (Jobbnorge: UiO/UiB/NTNU/UiT)
 UK: "professor of anaesthesia" (jobsacuk-search CLI — the site's RSS feeds were removed)
 US: "professor of anesthesiology" — professor-first posture: prefer faculty roles with AEP sponsorship potential over ABA-required chair posts

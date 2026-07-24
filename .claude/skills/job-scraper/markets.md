@@ -29,7 +29,7 @@ This file defines the active job-search markets. It is consumed by:
 - Status: active
 - Tracks: A, B
 - LinkedIn location strings: "Helsinki, Uusimaa, Finland", "Finland"
-- Portal skills: kuntarekry-search (built 2026-07-24), laakarilehti-search (planned)
+- Portal skills: kuntarekry-search (built 2026-07-24), varbi-search (built 2026-07-24, shared with SE — tenants oulunyliopisto/uef), laakarilehti-search (planned)
 - WebSearch fallback: `site:laakarilehti.fi`, `site:duunitori.fi` (kuntarekry.fi now has a CLI)
 - Posting languages: Finnish, Swedish, English
 - Application/CV language: Finnish (Swedish acceptable in bilingual districts)
@@ -46,7 +46,7 @@ This file defines the active job-search markets. It is consumed by:
 - Status: active
 - Tracks: A, B
 - LinkedIn location strings: "Stockholm, Stockholm County, Sweden", "Sweden"
-- Portal skills: platsbanken-search (built 2026-07-24), lakarkarriar-search (planned), varbi-search (planned, shared with FI)
+- Portal skills: platsbanken-search (built 2026-07-24), varbi-search (built 2026-07-24, shared with FI — tenants regionstockholm/vgregion/ki/uu/lu), lakarkarriar-search (planned)
 - WebSearch fallback: `site:arbetsformedlingen.se/platsbanken`, `site:lakartidningen.se/lakarkarriar`
 - Posting languages: Swedish, English
 - Application/CV language: Swedish
