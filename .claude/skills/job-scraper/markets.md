@@ -114,7 +114,7 @@ This file defines the active job-search markets. It is consumed by:
 - Status: active
 - Tracks: B
 - LinkedIn location strings: "European Union" (with `--remote remote`), "Remote"
-- Portal skills: freehire-search (`--region eu --remote remote`); biospace-search (planned, Phase 4). pharmiweb-search **dropped permanently** — PharmiWeb closed down entirely in June 2026 (whole domain serves a static farewell page; verified 2026-07-24), no fallback useful
+- Portal skills: freehire-search (`--region eu --remote remote`); biospace-search (built 2026-07-24 — US board but EU postings appear; `--facet doctorate-phd-md` pre-filters the physician tier). pharmiweb-search **dropped permanently** — PharmiWeb closed down entirely in June 2026 (whole domain serves a static farewell page; verified 2026-07-24), no fallback useful
 - WebSearch fallback: `site:jobs.biospace.com`
 - Posting languages: English
 - Application/CV language: English
