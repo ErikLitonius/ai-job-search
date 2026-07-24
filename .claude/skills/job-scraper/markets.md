@@ -46,8 +46,8 @@ This file defines the active job-search markets. It is consumed by:
 - Status: active
 - Tracks: A, B
 - LinkedIn location strings: "Stockholm, Stockholm County, Sweden", "Sweden"
-- Portal skills: platsbanken-search (built 2026-07-24), varbi-search (built 2026-07-24, shared with FI — tenants regionstockholm/vgregion/ki/uu/lu), lakarkarriar-search (planned)
-- WebSearch fallback: `site:arbetsformedlingen.se/platsbanken`, `site:lakartidningen.se/lakarkarriar`
+- Portal skills: platsbanken-search (built 2026-07-24), varbi-search (built 2026-07-24, shared with FI — tenants regionstockholm/vgregion/ki/uu/lu), lakarkarriar-search (built 2026-07-24 — board lives at lakarkarriar.se, not lakartidningen.se)
+- WebSearch fallback: `site:arbetsformedlingen.se/platsbanken`, `site:lakarkarriar.se`
 - Posting languages: Swedish, English
 - Application/CV language: Swedish
 - Cover-letter closing: "Med vänliga hälsningar,"

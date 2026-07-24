@@ -1,0 +1,20 @@
+{
+  "name": "lakarkarriar-cli",
+  "version": "1.0.0",
+  "description": "CLI for searching Läkarkarriär (lakarkarriar.se, Läkartidningen's physician job board) — server-rendered WordPress + RSS, zero runtime dependencies.",
+  "type": "module",
+  "main": "src/cli.ts",
+  "bin": {
+    "lakarkarriar-search": "src/cli.ts"
+  },
+  "scripts": {
+    "start": "bun run src/cli.ts",
+    "test": "bun test --timeout 45000",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "@types/bun": "1.3.14"
+  }
+}

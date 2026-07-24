@@ -71,7 +71,7 @@ Use for boards without a CLI (or ToS-blocked from scraping). Substitute the mark
 site:kuntarekry.fi <title>                      (FI — CLI built 2026-07-24; fallback if it fails)
 site:laakarilehti.fi <title>                    (FI)
 site:arbetsformedlingen.se/platsbanken <title>  (SE — CLI built 2026-07-24; fallback if it fails)
-site:lakartidningen.se <title>                  (SE)
+site:lakarkarriar.se <title>                    (SE — CLI built 2026-07-24; the board is lakarkarriar.se, lakartidningen.se/lakarkarriar is a stub)
 site:legejobber.no <title>                      (NO — CLI built 2026-07-24; fallback if it fails)
 site:jobbnorge.no <title>                       (NO — CLI built 2026-07-24; fallback if it fails)
 site:finn.no/job <title>                        (NO — WebSearch ONLY: restrictive ToS, never scrape)
