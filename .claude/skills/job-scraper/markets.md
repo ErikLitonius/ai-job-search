@@ -29,8 +29,8 @@ This file defines the active job-search markets. It is consumed by:
 - Status: active
 - Tracks: A, B
 - LinkedIn location strings: "Helsinki, Uusimaa, Finland", "Finland"
-- Portal skills: kuntarekry-search (planned), laakarilehti-search (planned)
-- WebSearch fallback: `site:kuntarekry.fi`, `site:laakarilehti.fi`, `site:duunitori.fi`
+- Portal skills: kuntarekry-search (built 2026-07-24), laakarilehti-search (planned)
+- WebSearch fallback: `site:laakarilehti.fi`, `site:duunitori.fi` (kuntarekry.fi now has a CLI)
 - Posting languages: Finnish, Swedish, English
 - Application/CV language: Finnish (Swedish acceptable in bilingual districts)
 - Cover-letter closing: "Ystävällisin terveisin,"
@@ -46,7 +46,7 @@ This file defines the active job-search markets. It is consumed by:
 - Status: active
 - Tracks: A, B
 - LinkedIn location strings: "Stockholm, Stockholm County, Sweden", "Sweden"
-- Portal skills: platsbanken-search (planned), lakarkarriar-search (planned), varbi-search (planned, shared with FI)
+- Portal skills: platsbanken-search (built 2026-07-24), lakarkarriar-search (planned), varbi-search (planned, shared with FI)
 - WebSearch fallback: `site:arbetsformedlingen.se/platsbanken`, `site:lakartidningen.se/lakarkarriar`
 - Posting languages: Swedish, English
 - Application/CV language: Swedish
@@ -63,7 +63,7 @@ This file defines the active job-search markets. It is consumed by:
 - Status: active
 - Tracks: A, B
 - LinkedIn location strings: "Oslo, Norway", "Norway"
-- Portal skills: legejobber-search (planned), jobbnorge-search (planned)
+- Portal skills: legejobber-search (built 2026-07-24), jobbnorge-search (planned)
 - WebSearch fallback: `site:legejobber.no`, `site:jobbnorge.no`, `site:finn.no/job` (Finn.no is WebSearch-only — restrictive ToS, never scrape)
 - Posting languages: Norwegian, English
 - Application/CV language: Norwegian (confirmed choice — Swedish would be accepted via Scandinavian mutual intelligibility, but applications are drafted in Norwegian bokmål)
@@ -80,8 +80,8 @@ This file defines the active job-search markets. It is consumed by:
 - Status: active
 - Tracks: A, B
 - LinkedIn location strings: "London, England, United Kingdom", "United Kingdom"
-- Portal skills: healthjobsuk-search (planned), jobsacuk-search (planned), nhsjobs-search (planned)
-- WebSearch fallback: `site:jobs.nhs.uk`, `site:healthjobsuk.com`, `site:jobs.ac.uk`, `site:hsjjobs.com`
+- Portal skills: jobsacuk-search (built 2026-07-24), nhsjobs-search (planned); healthjobsuk-search **dropped to WebSearch-fallback** (Cloudflare bot challenge on healthjobsuk.com, verified 2026-07-24)
+- WebSearch fallback: `site:jobs.nhs.uk`, `site:healthjobsuk.com` (fallback-only — Cloudflare), `site:hsjjobs.com`
 - Posting languages: English
 - Application/CV language: English (UK spelling: anaesthesia, anaesthetist)
 - Cover-letter closing: "Yours sincerely," (named addressee) / "Kind regards,"
@@ -97,8 +97,8 @@ This file defines the active job-search markets. It is consumed by:
 - Status: active
 - Tracks: A, B
 - LinkedIn location strings: "United States", "Boston, Massachusetts, United States", "New York, New York, United States"
-- Portal skills: aamc-search (planned), wittkieffer-search (planned)
-- WebSearch fallback: `site:careerconnect.aamc.org`, `site:wittkieffer.com/positions`, `site:careers.jamanetwork.com`, `site:higheredjobs.com`
+- Portal skills: none built — aamc-search and wittkieffer-search **dropped to WebSearch-fallback** (Cloudflare bot challenges on careerconnect.aamc.org and wittkieffer.com, verified 2026-07-24; the earlier sandbox 403s were real bot protection, not proxy artifacts)
+- WebSearch fallback: `site:careerconnect.aamc.org` (fallback-only — Cloudflare), `site:wittkieffer.com/positions` (fallback-only — Cloudflare), `site:careers.jamanetwork.com`, `site:higheredjobs.com`
 - Posting languages: English
 - Application/CV language: English (US spelling: anesthesiology; no photo, no DOB/marital status/nationality)
 - Cover-letter closing: "Sincerely,"

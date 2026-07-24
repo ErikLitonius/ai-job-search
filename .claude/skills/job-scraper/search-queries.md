@@ -34,7 +34,7 @@ Professorships and combined clinical-academic posts.
 FI: "professori" anestesiologia
 SE: "professor" anestesiologi (Varbi tenants carry professor-förenad-med-överläkare posts)
 NO: "professor" anestesiologi (Jobbnorge: UiO/UiB/NTNU/UiT)
-UK: "professor of anaesthesia" (jobs.ac.uk feed)
+UK: "professor of anaesthesia" (jobsacuk-search CLI — the site's RSS feeds were removed)
 US: "professor of anesthesiology" — professor-first posture: prefer faculty roles with AEP sponsorship potential over ABA-required chair posts
 ```
 
@@ -68,19 +68,19 @@ US: "medical director" anesthesiology OR "perioperative services"
 Use for boards without a CLI (or ToS-blocked from scraping). Substitute the market's title terms:
 
 ```
-site:kuntarekry.fi <title>                      (FI — until kuntarekry-search is built)
+site:kuntarekry.fi <title>                      (FI — CLI built 2026-07-24; fallback if it fails)
 site:laakarilehti.fi <title>                    (FI)
-site:arbetsformedlingen.se/platsbanken <title>  (SE — until platsbanken-search is built)
+site:arbetsformedlingen.se/platsbanken <title>  (SE — CLI built 2026-07-24; fallback if it fails)
 site:lakartidningen.se <title>                  (SE)
-site:legejobber.no <title>                      (NO)
+site:legejobber.no <title>                      (NO — CLI built 2026-07-24; fallback if it fails)
 site:jobbnorge.no <title>                       (NO)
 site:finn.no/job <title>                        (NO — WebSearch ONLY: restrictive ToS, never scrape)
 site:jobs.nhs.uk <title>                        (UK)
-site:healthjobsuk.com <title>                   (UK)
-site:jobs.ac.uk <title>                         (UK)
+site:healthjobsuk.com <title>                   (UK — WebSearch ONLY: Cloudflare bot challenge, 2026-07-24)
+site:jobs.ac.uk <title>                         (UK — CLI built 2026-07-24; fallback if it fails)
 site:hsjjobs.com "medical director"             (UK)
-site:careerconnect.aamc.org <title>             (US)
-site:wittkieffer.com/positions anesthesiology   (US)
+site:careerconnect.aamc.org <title>             (US — WebSearch ONLY: Cloudflare bot challenge, 2026-07-24)
+site:wittkieffer.com/positions anesthesiology   (US — WebSearch ONLY: Cloudflare bot challenge, 2026-07-24)
 site:careers.jamanetwork.com anesthesiology     (US)
 site:pharmiweb.jobs "medical director"          (Track B, Remote-EU)
 site:jobs.biospace.com "medical director"       (Track B, US)
