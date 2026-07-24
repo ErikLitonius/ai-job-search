@@ -4,6 +4,7 @@ import {
   textFetch,
   parseFeed,
   matchesQuery,
+  jobageCutoff,
   writeError,
   type FeedItem,
   type JobCard,
@@ -47,7 +48,7 @@ export async function runSearch(opts: SearchOpts): Promise<number> {
     let matched = items.filter((item) => matchesQuery(item, opts.query))
 
     if (opts.jobage > 0 && opts.jobage < 9999) {
-      const cutoff = Date.now() - opts.jobage * 86400_000
+      const cutoff = jobageCutoff(opts.jobage)
       matched = matched.filter((item) => {
         if (!item.card.date) return true // keep undated rather than silently drop
         return new Date(item.card.date + "T00:00:00Z").getTime() >= cutoff

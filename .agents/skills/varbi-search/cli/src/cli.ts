@@ -101,6 +101,12 @@ async function main(): Promise<number> {
     }
 
     const parsePositiveInt = (name: string, raw: string | boolean | string[]): number | null => {
+      if (typeof raw !== "string") {
+        process.stderr.write(
+          JSON.stringify({ error: `--${name} requires a value`, code: "BAD_ARG" }) + "\n",
+        )
+        return null
+      }
       const val = Number(raw)
       if (!Number.isInteger(val) || val < 1) {
         process.stderr.write(
@@ -180,10 +186,19 @@ async function main(): Promise<number> {
       )
       return 1
     }
-    const fmt = (flags.format as string) || "json"
+    const fmt = flags.format === undefined ? "json" : flags.format
+    if (typeof fmt !== "string" || !["json", "plain"].includes(fmt)) {
+      process.stderr.write(
+        JSON.stringify({
+          error: `--format must be json|plain, got "${fmt === true ? "(none)" : fmt}"`,
+          code: "BAD_ARG",
+        }) + "\n",
+      )
+      return 1
+    }
     const opts: DetailOpts = {
       id,
-      format: (fmt === "plain" ? "plain" : "json") as DetailOpts["format"],
+      format: fmt as DetailOpts["format"],
     }
     return runDetail(opts)
   }

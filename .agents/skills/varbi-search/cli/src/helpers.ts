@@ -188,6 +188,12 @@ export function pubDateToIso(text: string | null): string | null {
   return `${m[3]}-${String(month).padStart(2, "0")}-${String(parseInt(m[1], 10)).padStart(2, "0")}`
 }
 
+/** Cutoff for --jobage N anchored to today's midnight UTC, so an ad
+ * published exactly N calendar days ago stays included for the whole day. */
+export function jobageCutoff(days: number, now = new Date()): number {
+  return Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) - days * 86400_000
+}
+
 const EMPLOYER_PREFIXES = [/^Nya lediga jobb hos\s+/i, /^Avoimet työpaikat:\s+/i]
 
 /** Channel title → employer name ("Nya lediga jobb hos X" / "Avoimet työpaikat: X"). */
