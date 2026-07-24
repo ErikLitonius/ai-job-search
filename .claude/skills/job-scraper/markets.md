@@ -73,7 +73,7 @@ This file defines the active job-search markets. It is consumed by:
 - Search titles (Track A): avdelingsoverlege, avdelingsleder anestesi, overlege anestesiologi, professor anestesiologi
 - Search titles (Track B): medisinsk direktør, medisinsk sjef, medisinsk rådgiver, forsikringslege
 - Last scraped: never
-- Notes: LinkedIn physician-leadership coverage is thin in NO — the native boards matter more here. NAV stilling-feed is the P2 coverage backbone (stateful feed pattern, deferred).
+- Notes: LinkedIn physician-leadership coverage is thin in NO — the native boards matter more here. NAV stilling-feed is the P2 coverage backbone (stateful feed pattern, deferred). Hospitals do NOT post on Jobbnorge — the Webcruiter trust pages (OUS/UNN/Helse Nord/Helse Vest) are watchlist-check manual entries (`check -m NO`).
 
 ## Market: United Kingdom (UK)
 
@@ -97,7 +97,7 @@ This file defines the active job-search markets. It is consumed by:
 - Status: active
 - Tracks: A, B
 - LinkedIn location strings: "United States", "Boston, Massachusetts, United States", "New York, New York, United States"
-- Portal skills: none built — aamc-search and wittkieffer-search **dropped to WebSearch-fallback** (Cloudflare bot challenges on careerconnect.aamc.org and wittkieffer.com, verified 2026-07-24; the earlier sandbox 403s were real bot protection, not proxy artifacts)
+- Portal skills: biospace-search (Track B, built 2026-07-24); aamc-search and wittkieffer-search **dropped to WebSearch-fallback** (Cloudflare bot challenges on careerconnect.aamc.org and wittkieffer.com, verified 2026-07-24 incl. a side-door probe: AAMC challenges even robots.txt, WittKieffer challenges its own sitemap/feeds). watchlist-check carries both as manual-reminder entries plus Korn Ferry/Rock Health/digital.health/AdvaMed (`check -m US`)
 - WebSearch fallback: `site:careerconnect.aamc.org` (fallback-only — Cloudflare), `site:wittkieffer.com/positions` (fallback-only — Cloudflare), `site:careers.jamanetwork.com`, `site:higheredjobs.com`
 - Posting languages: English
 - Application/CV language: English (US spelling: anesthesiology; no photo, no DOB/marital status/nationality)

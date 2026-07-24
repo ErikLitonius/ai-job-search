@@ -1,0 +1,237 @@
+# Curated watchlist for roles that never hit job boards: retained-search
+# firms, hospital-trust portals, university chair pages, consulting intakes.
+# Polled by /scrape via `watchlist-check check` (fetch-and-diff + deadlines).
+#
+# Schema (flat — no nesting; one entry per "- id:" block):
+#   id            unique slug (stable — it keys the diff state)
+#   name          human-readable label (appears in event titles)
+#   url           the page to watch / open
+#   org           organisation shown as `company` in results
+#   market        FI | SE | NO | UK | US | Remote-EU
+#   track         A (clinical) | B (industry)
+#   mode          diff     - fetch + hash + compare (default choice)
+#                 deadline - calendar-driven intake; emits inside lead window
+#                 manual   - do NOT fetch (bot-protected/JS-only); emits a
+#                            periodic reminder every recheck_days
+#   deadline      YYYY-MM-DD           (mode: deadline only)
+#   deadline_label short label for the cycle
+#   lead_days     days before deadline to start emitting (default 60)
+#   recheck_days  manual-reminder cadence in days (default 14)
+#   match         optional regex; hash only its matches (stabilizes noisy pages)
+#   notes         free text carried into the event
+
+# ---- Cloudflare-blocked hosts (verified 2026-07-24 — do NOT fight; manual) ----
+
+- id: wittkieffer-positions
+  name: WittKieffer open positions (academic-medicine chair searches)
+  url: https://wittkieffer.com/positions/
+  org: WittKieffer
+  market: US
+  track: A
+  mode: manual
+  recheck_days: 14
+  notes: Cloudflare-challenged on all data paths incl. its own declared sitemap (2026-07-24); candidate portal is auth-gated. Check in a browser — chair searches publish salary ranges here.
+
+- id: aamc-careerconnect
+  name: AAMC CareerConnect (chair + CMO postings)
+  url: https://careerconnect.aamc.org/jobs/
+  org: AAMC
+  market: US
+  track: A
+  mode: manual
+  recheck_days: 30
+  notes: Cloudflare managed challenge zone-wide incl. robots.txt (2026-07-24) — an unambiguous no-automation signal, so the longer cadence. Browser check + site:careerconnect.aamc.org WebSearch fallback.
+
+# ---- Retained / executive search ----
+
+- id: kornferry-portal
+  name: Korn Ferry candidate portal (subset of assignments)
+  url: https://jobs.candidate.kornferry.com/
+  org: Korn Ferry
+  market: US
+  track: A
+  mode: diff
+  notes: Public portal shows only a subset of searches; many chair assignments stay off-portal — pair with proactive outreach.
+
+- id: gatenbysanderson
+  name: GatenbySanderson current roles (NHS exec/medical director)
+  url: https://www.gatenbysanderson.com/job-search/
+  org: GatenbySanderson
+  market: UK
+  track: A
+  mode: diff
+
+- id: odgers-opportunities
+  name: Odgers Berndtson opportunities (health leadership)
+  url: https://www.odgersberndtson.com/en-gb/opportunities
+  org: Odgers Berndtson
+  market: UK
+  track: A
+  mode: diff
+
+- id: hsjjobs-medical-director
+  name: HSJ Jobs — medical director search
+  url: https://www.hsjjobs.com/searchjobs/?Keywords=medical+director
+  org: HSJ Jobs
+  market: UK
+  track: A
+  mode: diff
+  notes: Small board (tens of ads) — watchlist suffices per plan P2.
+
+# ---- Norwegian health trusts (Webcruiter SPAs — nothing to diff server-side) ----
+
+- id: webcruiter-ous
+  name: Oslo universitetssykehus vacancies (Webcruiter)
+  url: https://candidate.webcruiter.com/nb-no/home/companyadverts?companyLock=241110
+  org: Oslo universitetssykehus
+  market: NO
+  track: A
+  mode: manual
+  notes: JS-rendered SPA, no documented API; content also flows into the NAV stilling-feed (P2 build). Open in a browser.
+
+- id: webcruiter-unn
+  name: UNN vacancies (Webcruiter)
+  url: https://candidate.webcruiter.com/nb-no/home/companyadverts?companyLock=1555937200
+  org: Universitetssykehuset Nord-Norge
+  market: NO
+  track: A
+  mode: manual
+  notes: JS-rendered SPA — browser check.
+
+- id: webcruiter-helse-nord
+  name: Helse Nord vacancies (Webcruiter)
+  url: https://candidate.webcruiter.com/nb-no/home/companyadverts?companyLock=8038
+  org: Helse Nord
+  market: NO
+  track: A
+  mode: manual
+  notes: JS-rendered SPA — browser check.
+
+- id: webcruiter-helse-vest
+  name: Helse Vest vacancies (Webcruiter aggregate)
+  url: https://candidate.webcruiter.com/nb-no/home/companyadverts
+  org: Helse Vest
+  market: NO
+  track: A
+  mode: manual
+  notes: JS-rendered SPA; filter by trust in the UI — browser check.
+
+# ---- University / hospital career pages (rare high-stakes chairs) ----
+
+- id: helsinki-uni-jobs
+  name: University of Helsinki open positions
+  url: https://jobs.helsinki.fi/
+  org: Helsingin yliopisto
+  market: FI
+  track: A
+  mode: diff
+  notes: Medical-faculty professorships post here; URL re-verified on first run via meta.errors if it moves.
+
+- id: tampere-uni-jobs
+  name: Tampere University open positions
+  url: https://tuni.rekrytointi.com/paikat/
+  org: Tampereen yliopisto
+  market: FI
+  track: A
+  mode: manual
+  notes: Serves an empty 200 body to non-browser clients (2026-07-24) — browser check.
+
+- id: hus-tyopaikat
+  name: HUS careers page (largest FI physician employer)
+  url: https://www.hus.fi/tyopaikat
+  org: HUS
+  market: FI
+  track: A
+  mode: diff
+  notes: HUS recruits via Laura.fi; this corporate page links current campaigns. Kuntarekry CLI covers most municipal/hyvinvointialue ads.
+
+# ---- Track B: insurance / consulting / health-tech ----
+
+- id: swissre-medical
+  name: Swiss Re careers — medical roles search
+  url: https://careers.swissre.com/search/?q=medical
+  org: Swiss Re
+  market: Remote-EU
+  track: B
+  mode: diff
+  notes: Medical officer / underwriting-medicine roles (AAIM track requires current licence in good standing).
+
+- id: munichre-careers
+  name: Munich Re career search
+  url: https://careers.munichre.com/
+  org: Munich Re
+  market: Remote-EU
+  track: B
+  mode: diff
+
+- id: mckinsey-apd-page
+  name: McKinsey APD (advanced professional degree) recruiting page
+  url: https://www.mckinsey.com/careers/students/advanced-professional-degree-candidates
+  org: McKinsey & Company
+  market: Remote-EU
+  track: B
+  mode: manual
+  recheck_days: 30
+  notes: Plain fetches time out (bot-managed CDN, 2026-07-24) — browser check. The intake DEADLINES are tracked by the companion deadline entries below; a diff-only poll would miss a date published months ago.
+
+- id: mckinsey-apd-fulltime-2027
+  name: McKinsey APD full-time application cycle
+  url: https://www.mckinsey.com/careers/students/advanced-professional-degree-candidates
+  org: McKinsey & Company
+  market: Remote-EU
+  track: B
+  mode: deadline
+  deadline: 2027-07-15
+  deadline_label: APD full-time application (ESTIMATED — typically mid-July; verify on page)
+  lead_days: 90
+  notes: Date is an estimate from the typical annual cycle — verify on the APD page when the lead window opens, then correct this entry.
+
+- id: mckinsey-insight-2027
+  name: McKinsey Insight (APD pre-program) application cycle
+  url: https://www.mckinsey.com/careers/students/mckinsey-insight
+  org: McKinsey & Company
+  market: Remote-EU
+  track: B
+  mode: deadline
+  deadline: 2027-04-30
+  deadline_label: Insight program application (ESTIMATED — typically spring; verify on page)
+  lead_days: 90
+  notes: Date is an estimate — verify and correct when the window opens.
+
+- id: rock-health-jobs
+  name: Rock Health portfolio job board
+  url: https://rockhealth.com/jobs/
+  org: Rock Health portfolio
+  market: US
+  track: B
+  mode: manual
+  recheck_days: 30
+  notes: The old /jobs/ path now 301s to Rock Health Advisory and jobs.rockhealth.com is NXDOMAIN (2026-07-24) — the portfolio board's current home is unclear; verify in a browser and correct this entry (digital.health covers similar ground meanwhile).
+
+- id: digital-health-jobs
+  name: digital.health job board
+  url: https://www.digital.health/jobs
+  org: digital.health
+  market: US
+  track: B
+  mode: diff
+  notes: URL to re-verify on first run (meta.errors will flag it if wrong).
+
+- id: advamed-jobs
+  name: AdvaMed MedTech job board
+  url: https://jobs.advamed.org/
+  org: AdvaMed
+  market: US
+  track: B
+  mode: manual
+  notes: 403 to plain fetches (2026-07-24) — browser check. Medical-device industry (anesthesia/monitoring device relevance).
+
+- id: bmj-careers-industry
+  name: BMJ Careers — industry section
+  url: https://www.bmj.com/careers
+  org: BMJ Careers
+  market: UK
+  track: B
+  mode: manual
+  recheck_days: 30
+  notes: Confirmed bot-hostile 2026-07-24 (www.bmjcareers.com serves a mismatched TLS cert; bmj.com/careers answers 403) — browser check only, per the never-fight-challenges rule.

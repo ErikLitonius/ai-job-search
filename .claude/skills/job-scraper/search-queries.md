@@ -6,7 +6,7 @@ Per-market location strings, portal skills, title sets, rotation, and the Linked
 
 ## Installed portal CLIs (primary for `/scrape`)
 
-`/scrape` discovers every portal skill under `.agents/skills/*/SKILL.md` and runs its CLI first. Currently enabled: `linkedin-search` (all markets, location per `markets.md`) and `freehire-search` (Track B, `--region eu --remote remote`). The four Danish demo portals are installed but `enabled: false`. Market-specific skills are added with `/add-portal` per the plan in `docs/RETARGET_PLAN.md` §3.
+`/scrape` discovers every portal skill under `.agents/skills/*/SKILL.md` and runs its CLI first. Currently enabled: `linkedin-search` (all markets, location per `markets.md`), `freehire-search` (Track B, `--region eu --remote remote`), the market portals built 2026-07-24 (`platsbanken-search`, `varbi-search`, `lakarkarriar-search` SE; `kuntarekry-search`, `laakarilehti-search` FI; `legejobber-search`, `jobbnorge-search` NO; `jobsacuk-search`, `nhsjobs-search` UK; `biospace-search` Track B), and **`watchlist-check`** — not a search portal: run its `check` command once per `/scrape` run (optionally `-m <market>`) and treat its events (content-changed / deadline-upcoming / manual-check-due) like scraped jobs. The four Danish demo portals are installed but `enabled: false`. Market-specific skills are added with `/add-portal` per the plan in `docs/RETARGET_PLAN.md` §3.
 
 The `site:` query templates below are the **WebSearch fallback** — for boards without a CLI yet, boards whose ToS forbids scraping (Finn.no, Indeed, Glassdoor), or when a CLI fails.
 
