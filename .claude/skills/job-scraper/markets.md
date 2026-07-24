@@ -80,7 +80,7 @@ This file defines the active job-search markets. It is consumed by:
 - Status: active
 - Tracks: A, B
 - LinkedIn location strings: "London, England, United Kingdom", "United Kingdom"
-- Portal skills: jobsacuk-search (built 2026-07-24), nhsjobs-search (planned); healthjobsuk-search **dropped to WebSearch-fallback** (Cloudflare bot challenge on healthjobsuk.com, verified 2026-07-24)
+- Portal skills: jobsacuk-search (built 2026-07-24), nhsjobs-search (built 2026-07-24 — covers the NHS England gap left by healthjobsuk); healthjobsuk-search **dropped to WebSearch-fallback** (Cloudflare bot challenge on healthjobsuk.com, verified 2026-07-24)
 - WebSearch fallback: `site:jobs.nhs.uk`, `site:healthjobsuk.com` (fallback-only — Cloudflare), `site:hsjjobs.com`
 - Posting languages: English
 - Application/CV language: English (UK spelling: anaesthesia, anaesthetist)
