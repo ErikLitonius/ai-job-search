@@ -82,8 +82,8 @@ site:hsjjobs.com "medical director"             (UK)
 site:careerconnect.aamc.org <title>             (US — WebSearch ONLY: Cloudflare bot challenge, 2026-07-24)
 site:wittkieffer.com/positions anesthesiology   (US — WebSearch ONLY: Cloudflare bot challenge, 2026-07-24)
 site:careers.jamanetwork.com anesthesiology     (US)
-site:pharmiweb.jobs "medical director"          (Track B, Remote-EU)
 site:jobs.biospace.com "medical director"       (Track B, US)
+<!-- pharmiweb.jobs removed 2026-07-24: PharmiWeb closed down entirely (static farewell page on every path) — not a fallback candidate -->
 site:indeed.com <title>                         (any — WebSearch ONLY: ToS prohibits scraping)
 ```
 
