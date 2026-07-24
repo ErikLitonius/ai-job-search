@@ -34,8 +34,8 @@ This file defines the active job-search markets. It is consumed by:
 - Posting languages: Finnish, Swedish, English
 - Application/CV language: Finnish (Swedish acceptable in bilingual districts)
 - Cover-letter closing: "Ystävällisin terveisin,"
-- Credential status: Valvira/LVV licence — [TO CONFIRM: granted / in progress / not started]
-- Language credential: [TO CONFIRM: YKI level]
+- Credential status: Valvira/LVV licence — granted (specialist registration held; verifiable in JulkiTerhikki)
+- Language credential: Finnish — native/fluent (no YKI certificate needed)
 - Search titles (Track A): ylilääkäri, osastonylilääkäri, johtajaylilääkäri, professori anestesiologia
 - Search titles (Track B): lääketieteellinen johtaja, asiantuntijalääkäri, vakuutuslääkäri, Chief Medical Officer
 - Last scraped: never
@@ -51,8 +51,8 @@ This file defines the active job-search markets. It is consumed by:
 - Posting languages: Swedish, English
 - Application/CV language: Swedish
 - Cover-letter closing: "Med vänliga hälsningar,"
-- Credential status: Socialstyrelsen legitimation + specialistbevis — [TO CONFIRM: granted / in progress / not started]
-- Language credential: [TO CONFIRM: level; C1/SVA3 typical for foreign-trained]
+- Credential status: Socialstyrelsen legitimation + specialistbevis — not started (EU auto-recognition route available)
+- Language credential: Swedish — native/fluent (no formal certificate recorded)
 - Search titles (Track A): verksamhetschef anestesi, överläkare anestesi och intensivvård, professor anestesiologi
 - Search titles (Track B): medicinsk chef, medicinsk direktör, medicinsk rådgivare, försäkringsläkare, bolagsläkare
 - Last scraped: never
@@ -66,10 +66,10 @@ This file defines the active job-search markets. It is consumed by:
 - Portal skills: legejobber-search (planned), jobbnorge-search (planned)
 - WebSearch fallback: `site:legejobber.no`, `site:jobbnorge.no`, `site:finn.no/job` (Finn.no is WebSearch-only — restrictive ToS, never scrape)
 - Posting languages: Norwegian, English
-- Application/CV language: Norwegian — [TO CONFIRM: Scandinavian mutual intelligibility is accepted in NO healthcare; record the actual language choice here]
+- Application/CV language: Norwegian (confirmed choice — Swedish would be accepted via Scandinavian mutual intelligibility, but applications are drafted in Norwegian bokmål)
 - Cover-letter closing: "Med vennlig hilsen,"
-- Credential status: Helsedirektoratet autorisasjon + spesialistgodkjenning — [TO CONFIRM: granted / in progress / not started]
-- Language credential: [TO CONFIRM: level; B2/C1 typical, effectively native for leadership]
+- Credential status: Helsedirektoratet autorisasjon + spesialistgodkjenning — not started (EU/EEA conversion ~3 months when filed)
+- Language credential: Norwegian — working level (B2+, supported by native Swedish)
 - Search titles (Track A): avdelingsoverlege, avdelingsleder anestesi, overlege anestesiologi, professor anestesiologi
 - Search titles (Track B): medisinsk direktør, medisinsk sjef, medisinsk rådgiver, forsikringslege
 - Last scraped: never
@@ -85,8 +85,8 @@ This file defines the active job-search markets. It is consumed by:
 - Posting languages: English
 - Application/CV language: English (UK spelling: anaesthesia, anaesthetist)
 - Cover-letter closing: "Yours sincerely," (named addressee) / "Kind regards,"
-- Credential status: GMC full registration + Specialist Register entry — [TO CONFIRM: granted / Portfolio Pathway in progress / not started]
-- Language credential: English — [TO CONFIRM: IELTS 7.5 / OET B if required]
+- Credential status: GMC full registration + Specialist Register entry — not started
+- Language credential: English — no IELTS 7.5 / OET B certificate yet (needed for GMC registration unless an exemption applies)
 - Search titles (Track A): clinical director anaesthesia, consultant anaesthetist, professor of anaesthesia, medical director NHS
 - Search titles (Track B): Chief Medical Officer, VP Medical Affairs, Medical Director, Medical Monitor, Pharmacovigilance Physician
 - Last scraped: never
@@ -102,7 +102,7 @@ This file defines the active job-search markets. It is consumed by:
 - Posting languages: English
 - Application/CV language: English (US spelling: anesthesiology; no photo, no DOB/marital status/nationality)
 - Cover-letter closing: "Sincerely,"
-- Credential status: ECFMG + USMLE + state licence + ABA board certification — [TO CONFIRM: status per component]
+- Credential status: ECFMG certified; USMLE not complete; no state licence; no ABA board certification
 - Language credential: English
 - Search titles (Track A): professor of anesthesiology, vice chair anesthesiology, chief of anesthesiology, chair of anesthesiology
 - Search titles (Track B): Chief Medical Officer, Physician Executive, Medical Director, Clinical Informatics Director, Health AI Researcher
