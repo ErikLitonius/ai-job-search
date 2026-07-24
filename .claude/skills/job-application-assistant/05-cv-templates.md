@@ -1,10 +1,27 @@
 ---
-framework_version: 1.3.0
+framework_version: 1.4.0
 ---
 
 # CV Templates and Tailoring Guide
 
 <!-- SETUP: Profile statements and section ordering are personalized by running /setup -->
+
+## Template selection (per application - read this first)
+
+Two CV templates are registered, and the choice is made **per application** from the posting's market and role type — not by a global switch:
+
+| Posting | Template | Page rule |
+|---|---|---|
+| Nordic clinical (FI/SE/NO chief, overlege/överläkare, hospital leadership) | Stock moderncv 2-page (this file's guidance below) | Exactly 2 pages |
+| US hospital-system / non-academic (incl. most Track B industry roles, all markets) | Stock moderncv 2-page | Exactly 2 pages |
+| UK consultant / clinical director / chair (substantive NHS or university posts) | `academic-medical` (`templates/cv/academic-medical/`) | No fixed limit — completeness beats brevity |
+| US academic (professor, vice chair, chair of anesthesiology) | `academic-medical` | No fixed limit |
+
+When drafting from `academic-medical`, read its manifest (`templates/cv/academic-medical/TEMPLATE.md`) first: it defines the template's own page rule (which **replaces** the 2-page checklist item), its fixed section order, the full-publication-list rule (relevance-weighted cutting does not apply), and per-market adaptation notes (UK vs US spelling, referees, photo/DOB conventions). Everything below in this file about compile engine (lualatex), colors, babel/diacritics, ATS extraction, and orphan control applies to both templates; the page-budget and cutting sections apply **only** to the 2-page template.
+
+Special national formats: a Finnish academic posting demanding the TENK researcher-CV structure or a Swedish professorship demanding a university meritportfölj follows the employer's template, using `academic-medical` content as the source — flag this to the user rather than forcing either registered template.
+
+(The `/add-template` `ACTIVE-TEMPLATE` managed-block mechanism still works and would globally override this table; it is deliberately not used here because the choice is per-market.)
 
 ## Template: LaTeX moderncv (Banking Style)
 

@@ -1,0 +1,274 @@
+%% Long-form academic/medical CV - [YOUR_NAME]
+%% Registered via /add-template as `academic-medical`.
+%%
+%% USE FOR: UK consultant / clinical-director / chair applications and US academic
+%% (professor, vice chair, chair) applications, where the expected CV is a complete
+%% professional record (typically 6-30 pages), NOT the 2-page stock template.
+%% Nordic clinical and US hospital-system (non-academic) applications keep the stock
+%% 2-page moderncv template - see "Template selection" in 05-cv-templates.md.
+%%
+%% Compile with: lualatex template.tex
+%% (Same engine and moderncv/banking base as the stock CV, so fonts, colors, and
+%% ATS behavior stay consistent. Single-column: extraction order == visual order.)
+%%
+%% PAGE RULE (replaces the stock 2-page rule): no fixed page count. Completeness
+%% beats brevity - never cut publications, appointments, or audit entries to save
+%% pages. Verify instead: no orphaned \section or \cventry titles at page bottoms,
+%% and every numbered list (publications, presentations) unbroken and sequential.
+%%
+%% MARKET ADAPTATION:
+%% - UK: keep the Registration & Licensure section prominent (GMC number + Specialist
+%%   Register entry near the top - shortlisting panels look for it); UK spelling
+%%   (anaesthesia, anaesthetist); no photo; list 3 referees with full contact details
+%%   (UK convention - referee permission obtained first).
+%% - US: US spelling (anesthesiology); no photo, no date of birth, no marital status,
+%%   no nationality; state licensure + board-certification status in Registration &
+%%   Licensure; "References available upon request" is acceptable.
+%% - Drop any section that is genuinely empty rather than padding it.
+
+\documentclass[11pt,a4paper,sans]{moderncv}
+\moderncvstyle{banking}
+\moderncvcolor{blue}
+
+% Same color overrides as the stock template: force names and section headings
+% into moderncv blue (color1) - defaults render black on lualatex.
+\renewcommand*{\firstnamestyle}[1]{{\fontsize{34}{36}\bfseries\upshape\color{color1}#1}}
+\renewcommand*{\lastnamestyle}[1]{{\fontsize{34}{36}\bfseries\upshape\color{color1}#1}}
+\renewcommand*{\sectionstyle}[1]{{\sectionfont\color{color1}#1}}
+
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,
+    urlcolor=blue,
+    pdftitle={[YOUR_NAME] - Curriculum Vitae},
+}
+\usepackage[scale=0.80]{geometry}
+\usepackage{needspace}   % \needspace{5\baselineskip} before entries that orphan
+\usepackage{etaremune}   % reverse-numbered publication list (newest = highest number)
+% Non-English variants: add the matching babel line (see 05-cv-templates.md)
+% \usepackage[finnish|swedish|norsk]{babel}
+
+% personal data
+\name{[FIRST_NAME]}{[LAST_NAME]}
+\address{[YOUR_ADDRESS]}{}{}
+\phone[mobile]{[YOUR_PHONE]}
+\email{[YOUR_EMAIL]}
+\extrainfo{\href{[YOUR_LINKEDIN_URL]}{LinkedIn} \textbar{} \href{[YOUR_ORCID_URL]}{ORCID}}
+
+\begin{document}
+
+\makecvtitle
+
+% ============================================================
+%     CAREER SUMMARY
+% ============================================================
+% 5-10 lines. For chair/professor applications, lead with leadership scope
+% (budget, FTE count, units led) and academic standing, not procedures.
+
+\vspace{6pt}
+[CAREER SUMMARY: consultant/specialist grade, subspecialty, leadership scope
+(budget, staff, units), academic standing (title, publication count, grant
+volume), and the one-sentence case for this specific role. Plain text only, no
+underscores or other unescaped LaTeX special characters.]
+
+% ============================================================
+%     REGISTRATION & LICENSURE
+% ============================================================
+% Keep this near the top: shortlisting panels and credentialing offices look
+% for it first. List only registrations actually held or formally in progress.
+
+\section{Registration and Licensure}
+\vspace{1pt}
+\begin{itemize}
+\item \textbf{[REGULATOR e.g. GMC]}: [registration number], [full registration / Specialist Register entry with date]
+\item \textbf{[SPECIALIST_CERTIFICATION e.g. board certification / specialistbevis]}: [body, date, status]
+\item \textbf{[OTHER_LICENCE]}: [jurisdiction, number, status - one line per licence held]
+\end{itemize}
+
+% ============================================================
+%     QUALIFICATIONS
+% ============================================================
+
+\section{Qualifications}
+\vspace{1pt}
+\begin{itemize}
+\item{\cventry{[YYYY]}{[Degree e.g. MD/PhD]}{[Institution]}{[City, Country]}{}{[Thesis title or distinction, if any]}}
+\vspace{3pt}
+\item{\cventry{[YYYY]}{[Specialist qualification e.g. FRCA / specialist degree]}{[Awarding body]}{}{}{}}
+\end{itemize}
+
+% ============================================================
+%     CURRENT APPOINTMENT
+% ============================================================
+
+\section{Current Appointment}
+\vspace{1pt}
+\begin{itemize}
+\item{\cventry{[YYYY--Present]}{[Title]}{[Employer]}{[City, Country]}{}{\vspace{1pt}
+\begin{itemize}
+    \item [Scope: beds/theatres/units covered, staff managed (FTE), budget held]
+    \item [Clinical responsibility 1]
+    \item [Leadership/service-development responsibility 2]
+    \item [Academic/teaching responsibility 3]
+\end{itemize}}}
+\end{itemize}
+
+% ============================================================
+%     PREVIOUS APPOINTMENTS
+% ============================================================
+% Full reverse-chronological record - list every post including training posts
+% (UK panels expect an unbroken chronology; explain any gap in one line).
+
+\section{Previous Appointments}
+\vspace{1pt}
+\begin{itemize}
+\item{\cventry{[YYYY--YYYY]}{[Title]}{[Employer]}{[City, Country]}{}{\vspace{1pt}
+\begin{itemize}
+    \item [Key responsibility or achievement]
+    \item [Key responsibility or achievement]
+\end{itemize}}}
+\vspace{3pt}
+\item{\cventry{[YYYY--YYYY]}{[Title]}{[Employer]}{[City, Country]}{}{[One-line summary is enough for older/training posts]}}
+\end{itemize}
+
+% ============================================================
+%     CLINICAL EXPERTISE
+% ============================================================
+
+\section{Clinical Expertise}
+\vspace{1pt}
+\begin{itemize}
+\item \textbf{[Subspecialty area 1]}: [case mix, volumes, techniques - be concrete]
+\item \textbf{[Subspecialty area 2]}: [...]
+\item \textbf{[On-call / service commitment]}: [rota pattern, unit type]
+\end{itemize}
+
+% ============================================================
+%     LEADERSHIP & MANAGEMENT
+% ============================================================
+% The load-bearing section for chief/chair applications: budget, FTE, units,
+% line-management level, service redesign, committee chairs held.
+
+\section{Leadership and Management}
+\vspace{1pt}
+\begin{itemize}
+\item \textbf{[Role e.g. Clinical Lead, YYYY--YYYY]}: [scope and one measurable outcome]
+\item \textbf{[Committee/board role]}: [remit, level (department/hospital/regional/national)]
+\item \textbf{[Service development]}: [what changed, quantified where possible]
+\item \textbf{[Management training]}: [programme, provider, year]
+\end{itemize}
+
+% ============================================================
+%     TEACHING & SUPERVISION
+% ============================================================
+
+\section{Teaching and Supervision}
+\vspace{1pt}
+\begin{itemize}
+\item \textbf{[Teaching role]}: [audience, volume (hours/year or courses), years]
+\item \textbf{[Supervision]}: [number of trainees/PhD students supervised, outcomes]
+\item \textbf{[Curriculum/examiner work]}: [body, role]
+\end{itemize}
+
+% ============================================================
+%     RESEARCH & GRANTS
+% ============================================================
+
+\section{Research and Grants}
+\vspace{1pt}
+\begin{itemize}
+\item \textbf{[Grant title]} ([Funder], [YYYY--YYYY]): [amount], [role: PI/co-I]
+\item \textbf{[Current research programme]}: [one-line description, collaborators]
+\end{itemize}
+
+% ============================================================
+%     PUBLICATIONS
+% ============================================================
+% FULL list, never a selection. Reverse-numbered (etaremune) so the newest paper
+% carries the highest number and the total is visible at a glance. Subdivide
+% when long: peer-reviewed articles / book chapters / published abstracts.
+
+\section{Publications}
+\vspace{1pt}
+\subsection{Peer-reviewed articles}
+\begin{etaremune}
+\item [Authors] ([Year]). [Title]. [Journal]. \href{[DOI_URL]}{DOI}
+\item [Authors] ([Year]). [Title]. [Journal]. \href{[DOI_URL]}{DOI}
+\end{etaremune}
+\subsection{Book chapters}
+\begin{etaremune}
+\item [Authors] ([Year]). [Chapter]. In [Book]. [Publisher].
+\end{etaremune}
+
+% ============================================================
+%     PRESENTATIONS & INVITED LECTURES
+% ============================================================
+
+\section{Presentations and Invited Lectures}
+\vspace{1pt}
+\begin{etaremune}
+\item [Title]. [Invited lecture / oral / poster], [Meeting], [City] ([Year]).
+\end{etaremune}
+
+% ============================================================
+%     AUDIT, QUALITY IMPROVEMENT & PATIENT SAFETY
+% ============================================================
+% UK person specifications score this explicitly - one entry per completed
+% audit/QI cycle, with the change achieved.
+
+\section{Audit, Quality Improvement and Patient Safety}
+\vspace{1pt}
+\begin{itemize}
+\item \textbf{[Audit/QI project]} ([Year]): [standard audited, change implemented, re-audit result]
+\item \textbf{[Patient-safety role]}: [incident review, M\&M lead, safety systems work]
+\end{itemize}
+
+% ============================================================
+%     PROFESSIONAL MEMBERSHIPS
+% ============================================================
+
+\section{Professional Memberships}
+\vspace{1pt}
+\begin{itemize}
+\item [Society/College] ([member/fellow], since [YYYY])
+\end{itemize}
+
+% ============================================================
+%     COURSES & CONTINUING PROFESSIONAL DEVELOPMENT
+% ============================================================
+% Recent and relevant only (last ~5 years); older items one line or dropped.
+
+\section{Courses and CPD}
+\vspace{1pt}
+\begin{itemize}
+\item [Course] - [provider] ([Year])
+\end{itemize}
+
+% ============================================================
+%     HONORS AND AWARDS
+% ============================================================
+
+\section{Honors and Awards}
+\vspace{1pt}
+\begin{itemize}
+\item{\textbf{[Award]} -- [Body] ([Year]).}
+\end{itemize}
+
+% ============================================================
+%     REFERENCES
+% ============================================================
+% UK: 3 named referees with full contact details, permission obtained first
+% (usually including current/most recent medical director or clinical lead).
+% US: "Available upon request." is acceptable unless the posting asks for names.
+
+\section{References}
+\vspace{1pt}
+\begin{itemize}
+\item{[REFEREE_1: name, title, institution, email, phone]}
+\item{[REFEREE_2: name, title, institution, email, phone]}
+\item{[REFEREE_3: name, title, institution, email, phone]}
+\end{itemize}
+
+\end{document}

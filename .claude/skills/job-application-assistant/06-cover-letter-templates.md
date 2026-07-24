@@ -1,5 +1,5 @@
 ---
-framework_version: 1.1.0
+framework_version: 1.2.0
 ---
 
 # Cover Letter Templates and Tailoring Guide
@@ -133,6 +133,7 @@ The font wrapper is mandatory — if you just move `\begin{itemize}` outside `\l
 ### Length - Hard 1-Page Limit
 - Target: 1 page including signature block
 - Maximum: **never exceed 1 page**
+- **Exception — US academic search-committee letters:** a letter of interest for a US professor/chair application (addressed to the search committee, often c/o a named search consultant) may run up to **2 pages**; it must cover leadership vision, not just fit. This is the only document class exempt from the 1-page rule.
 - **Word budget: 250-300 words** of body text (not counting LaTeX markup). This is the safe maximum. 350 words will overflow.
 - **Always count**: opening paragraph + bullet list paragraph + closing paragraph = 3 blocks. Add a 4th only if the others are short.
 - When adding company-specific content, trim other content to compensate rather than adding net length
@@ -165,6 +166,21 @@ The font wrapper is mandatory — if you just move `\begin{itemize}` outside `\l
 | US (English) | `Sincerely,` | `Dear Hiring Manager,` / `Dear Search Committee,` (US academic chair/faculty applications address the search committee, often c/o a named search consultant) |
 
 The per-market choice is recorded in each market's `Cover-letter closing:` line in `.claude/skills/job-scraper/markets.md` — prefer that line when it differs from this table. Nordic letters written by an LLM in FI/SV/NO should get a native-speaker read before submission (see the verification checklist).
+
+## UK NHS (Trac) applications: Supporting Information statement
+
+NHS substantive posts (consultant, clinical director, SAS) on Trac-based portals (healthjobsuk.com and trust careers pages) are applied for through a **structured online form**, not a free CV upload. The scored free-text field is the **"Supporting Information" statement**, and shortlisting panels score it directly against the posting's **person specification** (a table of *essential* and *desirable* criteria, published with the job pack). For these applications, draft a supporting-information statement **instead of** a cover letter; produce a cover.cls letter only if the trust separately asks for one.
+
+Drafting rules:
+
+- **Get the person specification first.** It is in the job pack (a PDF or a tab on the advert). If the user has not provided it, ask — drafting without it means guessing the scoring rubric.
+- **Mirror its structure.** Use the person spec's own criteria headings (e.g. Qualifications, Clinical Experience, Management & Leadership, Teaching, Audit & QI, Research) as the statement's headings, in the person spec's order — assessors score criterion by criterion, and making each criterion findable is most of the game.
+- **Address every essential criterion** with named, concrete evidence (post, year, outcome — the same evidence base as the CV). An essential criterion with no evidence is normally an automatic shortlisting fail: if one genuinely cannot be evidenced, say so to the user rather than papering over it.
+- **Cover desirable criteria where true**, briefly; never fabricate to hit one.
+- **Length:** typically 1-2 pages / 500-1500 words unless the advert states a limit (some Trac forms cap characters — check the advert). The cover letter's 250-300-word budget does **not** apply.
+- **Output:** plain text or minimal formatting (the Trac form is a web text field — LaTeX is not used). Save the draft as `cover_letters/supporting_info_<company>_<role>.md` so it is tracked and reviewable like any other application document.
+- The drafter-reviewer loop, factual-accuracy rules, and verification checklist apply exactly as for cover letters (minus the PDF-compile items). UK spelling throughout (anaesthesia, anaesthetist).
+- Tracker note: these applications go through the trust's Trac portal; record the person-spec mapping in the application notes so `/interview` can reuse it — interview panels ask along the same criteria.
 
 ## Checklist Before Finalizing
 - [ ] No em-dashes (use commas or periods instead)
